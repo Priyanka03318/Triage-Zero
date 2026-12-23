@@ -1,0 +1,9 @@
+{
+  "repoPath": ".",
+  "commit": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+  "cwd": ".",
+  "command": "mvn.cmd",
+  "args": ["test", "-Dtest=ClientEventHandlerTest"],
+  "timeoutMs": 120000,
+  "javaMajor": 17
+}

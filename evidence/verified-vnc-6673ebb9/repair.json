@@ -1,0 +1,38 @@
+{
+  "runId": "6673ebb9-404c-4c73-94e3-a4384beac130",
+  "status": "verified",
+  "steps": {
+    "discover": {
+      "taskId": "AaKd5_WZefOcOpzr2Q7F",
+      "analysisId": "9668ff77-fa5e-448d-ad82-4f1889108c1f",
+      "sha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+      "issueKey": "AaKXyC4K23VFyXbgKNtY",
+      "lineNumber": 81
+    },
+    "repair": {
+      "candidate": "8261825b1bcb51909ef8c0b4ff7ac23c4c3dd50b",
+      "changedFiles": [
+        "src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java"
+      ],
+      "changePath": "runs/6673ebb9-404c-4c73-94e3-a4384beac130/change.patch"
+    },
+    "replay": {
+      "testedSha": "8261825b1bcb51909ef8c0b4ff7ac23c4c3dd50b",
+      "passed": 86
+    },
+    "verify": {
+      "taskId": "AaKd76KBJYRdW2oqoWtN",
+      "analysisId": "4e583afe-09ee-4173-9c27-4d694a7a7da0",
+      "sha": "8261825b1bcb51909ef8c0b4ff7ac23c4c3dd50b",
+      "gate": "OK"
+    }
+  },
+  "error": "",
+  "baseSha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+  "sonarProject": "failure-path-repair-nightshift_vernacular-vnc",
+  "inFlight": null,
+  "omegaRunId": "workflow_run_682b667b-3e20-4878-95de-0f53ad92ce56",
+  "omegaRunIds": [
+    "workflow_run_682b667b-3e20-4878-95de-0f53ad92ce56"
+  ]
+}

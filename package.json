@@ -1,0 +1,30 @@
+{
+  "name": "triage-zero",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "pretest:coverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.mjs",
+    "baseline": "node src/baseline.ts",
+    "investigate": "node scripts/investigate.mjs",
+    "night-shift": "node scripts/night-shift.mjs",
+    "prepare:vnc-shift": "node scripts/prepare-vnc-shift.mjs",
+    "dashboard": "node scripts/dashboard.mjs",
+    "report": "node scripts/rebuild-morning-report.mjs",
+    "case:unige:experimental": "node cases/unige/repair.mjs",
+    "repair:vnc": "node cases/vernacular-vnc/repair.mjs",
+    "verify:restart:vnc": "node scripts/crash-restart-vnc.mjs",
+    "verify:crash-proof": "node scripts/verify-crash-proof.mjs",
+    "test:sonar": "node --test tests/sonar-evidence.test.mjs",
+    "test:repair": "node --test tests/repair-workflow.test.mjs",
+    "test:candidate": "node --test tests/candidate-statement.test.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.8.3"
+  }
+}

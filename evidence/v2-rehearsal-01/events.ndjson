@@ -1,0 +1,31 @@
+{"at":"2026-12-22T14:25:24.693Z","type":"shift_started","shiftId":"v2-rehearsal-01","mode":"rehearsal","controllable":true,"jobs":[{"id":"vnc-interrupt-rehearsal","kind":"vnc-repair","runId":"v2-rehearsal-01-vnc-rehearsal","afterSeconds":0,"isDemoControl":false},{"id":"bad-candidate-control","kind":"negative-control","runId":"v2-rehearsal-01-bad-control","afterSeconds":0,"isDemoControl":true},{"id":"unige-java-version-note","kind":"baseline-check","runId":"v2-rehearsal-01-existing-check","afterSeconds":0,"isDemoControl":false}]}
+{"at":"2026-12-22T14:25:24.705Z","type":"job_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","kind":"vnc-repair"}
+{"at":"2026-12-22T14:25:24.721Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"discover"}
+{"at":"2026-12-22T14:25:27.047Z","type":"stage_completed","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"discover"}
+{"at":"2026-12-22T14:25:27.107Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"reproduce"}
+{"at":"2026-12-22T14:25:29.334Z","type":"stage_completed","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"reproduce"}
+{"at":"2026-12-22T14:25:29.346Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"repair"}
+{"at":"2026-12-22T14:25:30.661Z","type":"unplug_simulated","shiftId":"v2-rehearsal-01","killedPid":120236,"job":"vnc-interrupt-rehearsal","stage":"repair","reason":"Simulated unplug stopped only the isolated v2 runner while the dashboard remained online."}
+{"at":"2026-12-22T14:25:32.566Z","type":"shift_resumed","shiftId":"v2-rehearsal-01","completedJobsReused":0,"reusedJobs":[],"interruptedStage":"repair","interruptedJob":"vnc-interrupt-rehearsal","resumedPid":119616}
+{"at":"2026-12-22T14:25:32.613Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"repair"}
+{"at":"2026-12-22T14:25:34.844Z","type":"stage_completed","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"repair"}
+{"at":"2026-12-22T14:25:34.859Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"replay"}
+{"at":"2026-12-22T14:25:37.127Z","type":"stage_completed","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"replay"}
+{"at":"2026-12-22T14:25:37.139Z","type":"shift_paused","shiftId":"v2-rehearsal-01","nextJob":"vnc-interrupt-rehearsal","pausedAfterStage":"replay","completedJobs":[],"reason":"Paused cleanly after stage \"replay\" in vnc-interrupt-rehearsal."}
+{"at":"2026-12-22T14:25:39.849Z","type":"shift_resumed","shiftId":"v2-rehearsal-01","completedJobsReused":0,"reusedJobs":[],"interruptedStage":"repair","interruptedJob":"vnc-interrupt-rehearsal","resumedPid":121948}
+{"at":"2026-12-22T14:25:39.885Z","type":"stage_started","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"verify"}
+{"at":"2026-12-22T14:25:42.111Z","type":"stage_completed","job":"vnc-interrupt-rehearsal","runId":"v2-rehearsal-01-vnc-rehearsal","stage":"verify"}
+{"at":"2026-12-22T14:25:42.122Z","type":"job_finished","job":"vnc-interrupt-rehearsal","kind":"vnc-repair","runId":"v2-rehearsal-01-vnc-rehearsal","status":"verified_rehearsal","isDemoControl":false,"reusedStages":["discover","reproduce","repair","replay"],"receiptPath":"runs/v2-rehearsal-01-vnc-rehearsal/repair.json"}
+{"at":"2026-12-22T14:25:42.126Z","type":"job_started","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","kind":"negative-control"}
+{"at":"2026-12-22T14:25:42.139Z","type":"stage_started","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"reproduce"}
+{"at":"2026-12-22T14:25:44.359Z","type":"stage_completed","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"reproduce"}
+{"at":"2026-12-22T14:25:44.371Z","type":"stage_started","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"candidate_check"}
+{"at":"2026-12-22T14:25:46.604Z","type":"stage_completed","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"candidate_check"}
+{"at":"2026-12-22T14:25:46.624Z","type":"stage_started","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"sonar_guard"}
+{"at":"2026-12-22T14:25:48.846Z","type":"stage_completed","job":"bad-candidate-control","runId":"v2-rehearsal-01-bad-control","stage":"sonar_guard"}
+{"at":"2026-12-22T14:25:48.859Z","type":"job_finished","job":"bad-candidate-control","kind":"negative-control","runId":"v2-rehearsal-01-bad-control","status":"rejected_as_expected","isDemoControl":true,"reusedStages":[],"receiptPath":"runs/v2-rehearsal-01-bad-control/control.json"}
+{"at":"2026-12-22T14:25:48.865Z","type":"job_started","job":"unige-java-version-note","runId":"v2-rehearsal-01-existing-check","kind":"baseline-check"}
+{"at":"2026-12-22T14:25:48.875Z","type":"stage_started","job":"unige-java-version-note","runId":"v2-rehearsal-01-existing-check","stage":"verify_saved_suite"}
+{"at":"2026-12-22T14:25:51.107Z","type":"stage_completed","job":"unige-java-version-note","runId":"v2-rehearsal-01-existing-check","stage":"verify_saved_suite"}
+{"at":"2026-12-22T14:25:51.118Z","type":"job_finished","job":"unige-java-version-note","kind":"baseline-check","runId":"v2-rehearsal-01-existing-check","status":"passed","isDemoControl":false,"reusedStages":[],"receiptPath":"runs/v2-rehearsal-01-existing-check/control.json"}
+{"at":"2026-12-22T14:25:51.122Z","type":"shift_finished","shiftId":"v2-rehearsal-01","jobs":3,"mode":"rehearsal","recovered":true}

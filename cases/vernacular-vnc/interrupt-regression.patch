@@ -1,0 +1,64 @@
+From 71bf1b2e06b1e2d2f22e2291f1601795e7078f10 Mon Sep 17 00:00:00 2001
+From: Failure Path Repair <fpr@example.invalid>
+Date: Mon, 21 Dec 2026 15:28:14 +0530
+Subject: [PATCH] test: expose swallowed shutdown interruption
+
+---
+ .../client/ClientEventHandlerTest.groovy      | 45 +++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+ create mode 100644 src/test/groovy/com/shinyhut/vernacular/client/ClientEventHandlerTest.groovy
+
+diff --git a/src/test/groovy/com/shinyhut/vernacular/client/ClientEventHandlerTest.groovy b/src/test/groovy/com/shinyhut/vernacular/client/ClientEventHandlerTest.groovy
+new file mode 100644
+index 0000000..775f232
+--- /dev/null
++++ b/src/test/groovy/com/shinyhut/vernacular/client/ClientEventHandlerTest.groovy
+@@ -0,0 +1,45 @@
++package com.shinyhut.vernacular.client
++
++import spock.lang.Specification
++
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
++import java.util.function.Consumer
++
++class ClientEventHandlerTest extends Specification {
++
++    def "stop preserves caller interruption while stopping the worker"() {
++        given:
++        def started = new CountDownLatch(1)
++        def releaseWorker = new CountDownLatch(1)
++        def worker = new Thread({
++            started.countDown()
++            try {
++                releaseWorker.await()
++            } catch (InterruptedException ignored) {
++                // Stay alive until stop() has dealt with the caller's interruption.
++                releaseWorker.await()
++            }
++        } as Runnable)
++        worker.start()
++        assert started.await(2, TimeUnit.SECONDS)
++
++        def handler = new ClientEventHandler(new VncSession(null, null, null),
++                { ignored -> } as Consumer)
++        def workerField = ClientEventHandler.getDeclaredField('framebufferUpdateLoop')
++        workerField.accessible = true
++        workerField.set(handler, worker)
++
++        when:
++        Thread.currentThread().interrupt()
++        handler.stop()
++
++        then:
++        Thread.currentThread().isInterrupted()
++
++        cleanup:
++        Thread.interrupted()
++        releaseWorker.countDown()
++        worker.join(2000)
++    }
++}
+-- 
+2.56.0.windows.3
+

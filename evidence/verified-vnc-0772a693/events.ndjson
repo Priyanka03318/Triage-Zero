@@ -1,0 +1,10 @@
+{"at":"2026-12-21T13:16:53.574Z","type":"run_started","runId":"0772a693-f1b9-47b8-86f3-b505fd8b96a0","inFlight":null}
+{"at":"2026-12-21T13:16:53.642Z","type":"phase_started","phase":"discover"}
+{"at":"2026-12-21T13:19:57.197Z","type":"phase_completed","phase":"discover"}
+{"at":"2026-12-21T13:19:57.213Z","type":"phase_started","phase":"repair"}
+{"at":"2026-12-21T13:21:21.641Z","type":"phase_completed","phase":"repair"}
+{"at":"2026-12-21T13:21:21.650Z","type":"phase_started","phase":"replay"}
+{"at":"2026-12-21T13:21:55.286Z","type":"phase_completed","phase":"replay"}
+{"at":"2026-12-21T13:21:55.299Z","type":"phase_started","phase":"verify"}
+{"at":"2026-12-21T13:23:21.440Z","type":"phase_completed","phase":"verify"}
+{"at":"2026-12-21T13:23:21.456Z","type":"run_finished","status":"verified"}

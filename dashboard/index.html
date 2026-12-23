@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triage Zero | Morning Repair Report</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="garland" aria-hidden="true">
+    <span class="light l1"></span>
+    <span class="light l2"></span>
+    <span class="light l3"></span>
+    <span class="light l4"></span>
+    <span class="light l5"></span>
+    <span class="light l6"></span>
+    <span class="light l7"></span>
+    <span class="light l8"></span>
+  </div>
+  <header class="masthead wrap">
+    <div class="brand-group">
+      <span class="brand"><span class="sparkle" aria-hidden="true">✦</span> Triage Zero</span>
+      <span class="tagline">Overnight failure-path repair &amp; morning evidence</span>
+    </div>
+    <div class="header-right">
+      <label class="shift-picker">
+        <span>Shift</span>
+        <select id="shift-select" aria-label="Select shift"></select>
+      </label>
+      <span id="connection" role="status">Connecting…</span>
+    </div>
+  </header>
+
+  <div class="app-shell wrap">
+    <aside class="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar-kicker">Shift control</div>
+      <button class="nav-item active" type="button" data-view="live" aria-pressed="true">
+        <span class="nav-icon">◈</span><span>Live shift</span>
+      </button>
+      <button class="nav-item" type="button" data-view="report" aria-pressed="false">
+        <span class="nav-icon">✦</span><span>Morning report</span>
+      </button>
+      <div class="sidebar-foot">Shift 03<br><span>8 jobs · 8 hour window</span></div>
+    </aside>
+
+  <main>
+    <section class="overview" aria-labelledby="title">
+      <div>
+        <h1 id="title">Morning Repair Report</h1>
+        <p id="shift-name">Reading the shift log…</p>
+        <a class="recorded-shift" href="/?shift=overnight-01">View recorded overnight shift · 8 jobs</a>
+        <a class="recorded-shift" href="/?shift=unige-java21-verified">View fresh UNIGE Java 21 run</a>
+      </div>
+      <div class="shift-stats">
+        <div><strong id="elapsed">—</strong><span>Since start</span><span id="resume-elapsed" hidden></span></div>
+        <div><strong id="progress">—</strong><span>Jobs finished</span></div>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-labelledby="controls-title">
+      <div class="controls-info">
+        <h2 id="controls-title">Shift &amp; Recovery Controls</h2>
+        <p id="controls-note">Checking runner status…</p>
+      </div>
+      <div class="controls-actions">
+        <button id="btn-start" type="button" class="btn btn-primary" hidden>Start rehearsal</button>
+        <button id="btn-pause" type="button" class="btn btn-amber" disabled>Pause shift</button>
+        <button id="btn-resume" type="button" class="btn btn-green" disabled>Resume shift</button>
+        <button id="btn-unplug" type="button" class="btn btn-danger" disabled>Simulate unplug</button>
+      </div>
+      <div id="recovery-banner" class="recovery-banner" hidden></div>
+    </section>
+
+    <section id="handover" class="handover" aria-labelledby="handover-title" hidden>
+      <header class="report-bar">
+        <h2 id="handover-title"><span class="sparkle-sm" aria-hidden="true">✧</span> Morning Report</h2>
+        <time id="handover-time"></time>
+      </header>
+      <div id="morning-totals" class="morning-totals"></div>
+      <ul id="morning-links" class="morning-links"></ul>
+      <p id="handover-gate" class="report-gate"></p>
+      <p id="handover-action" class="report-action"></p>
+    </section>
+
+    <section id="recovery" class="panel separate-recovery" aria-labelledby="recovery-title" hidden>
+      <h2 id="recovery-title">Separate Java 21 rerun (historical context)</h2>
+      <p id="recovery-summary"></p>
+      <p id="recovery-baseline"></p>
+      <p id="recovery-run" class="commit"></p>
+    </section>
+
+    <section class="repairs-section" aria-labelledby="repairs-title">
+      <header class="section-head">
+        <h2 id="repairs-title">Repair Cards (one card per bug)</h2>
+        <p id="repairs-subtitle">Verified fixes in green · expected reproductions &amp; negative controls in amber</p>
+      </header>
+      <div id="repair-cards" class="repair-cards"></div>
+    </section>
+
+    <section class="schedule" aria-labelledby="schedule-title">
+      <header class="section-head">
+        <h2 id="schedule-title">Omega job queue</h2>
+        <p id="next"></p>
+      </header>
+      <ol id="jobs" class="job-grid"></ol>
+      <details id="setup-history" hidden>
+        <summary id="setup-summary"></summary>
+        <ol id="setup-jobs" class="job-grid"></ol>
+      </details>
+    </section>
+
+    <section class="inspection" aria-labelledby="selected-name">
+      <header class="section-head">
+        <h2 id="selected-name">Job evidence</h2>
+        <span id="selected-status"></span>
+      </header>
+      <ol id="phases" class="phases"></ol>
+      <div id="evidence" class="evidence"></div>
+      <details id="timeline-panel"><summary>Omega event log</summary><ol id="timeline"></ol></details>
+    </section>
+
+    <section id="report-view" class="report-view" aria-labelledby="report-view-title" hidden>
+      <div class="report-hero">
+        <div>
+          <p class="eyebrow">Shift handoff</p>
+          <h1 id="report-view-title">Morning report</h1>
+          <p id="report-subtitle">A calm readout of the overnight queue, ready for the morning team.</p>
+        </div>
+        <div class="report-stamp"><span>SHIFT 03</span><strong id="report-status">IN PROGRESS</strong></div>
+      </div>
+      <div id="report-summary" class="report-summary"></div>
+      <div class="report-columns">
+        <section class="report-notes" aria-labelledby="report-notes-title">
+          <h2 id="report-notes-title">The useful bits</h2>
+          <div id="report-notes-list"></div>
+        </section>
+        <section class="report-jobs" aria-labelledby="report-jobs-title">
+          <div class="section-head"><h2 id="report-jobs-title">Eight jobs, one view</h2><p>Each checkpoint stays linked to its evidence.</p></div>
+          <div id="report-job-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <footer class="wrap footer">
+    <span>Triage Zero · Independent workspace · Read-only historical evidence preserved</span>
+  </footer>
+</body>
+</html>

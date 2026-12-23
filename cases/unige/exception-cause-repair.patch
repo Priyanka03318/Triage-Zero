@@ -1,0 +1,22 @@
+From 25cc15fe4e42966d8fa4fc1ef2d420cd1ef0db17 Mon Sep 17 00:00:00 2001
+From: Failure Path Repair <failure-path-repair@example.invalid>
+Date: Mon, 21 Dec 2026 06:23:39 +0530
+Subject: [PATCH] fix(storage): preserve the cause of a failed upload
+
+---
+ .../main/java/ch/unige/events/service/FileStorageService.java   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/backend/src/main/java/ch/unige/events/service/FileStorageService.java b/backend/src/main/java/ch/unige/events/service/FileStorageService.java
+index 3069bfe3..74919964 100644
+--- a/backend/src/main/java/ch/unige/events/service/FileStorageService.java
++++ b/backend/src/main/java/ch/unige/events/service/FileStorageService.java
+@@ -112,7 +112,7 @@ public class FileStorageService {
+                     RequestBody.fromFile(fileUpload.uploadedFile())
+             );
+         } catch (Exception e) {
+-            throw new InternalServerErrorException("Failed to save image: " + e.getMessage());
++            throw new InternalServerErrorException("Failed to save image: " + e.getMessage(), e);
+         }
+ 
+         tryDeleteObject(oldUrl, folder);

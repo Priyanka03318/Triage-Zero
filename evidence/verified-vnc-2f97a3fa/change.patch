@@ -1,0 +1,11 @@
+diff --git a/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java b/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
+index 39161f8..76180fc 100644
+--- a/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
++++ b/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
+@@ -79,6 +79,7 @@ public class ClientEventHandler {
+                 framebufferUpdateLoop.join(1000);
+             }
+         } catch (InterruptedException ignored) {
++            Thread.currentThread().interrupt();
+         }
+     }

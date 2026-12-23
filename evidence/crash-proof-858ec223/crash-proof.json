@@ -1,0 +1,27 @@
+{
+  "runId": "858ec223-df2d-4a13-ae4a-d0cee5d5d95c",
+  "stoppedAt": "2026-12-21T12:42:03.771Z",
+  "stoppedPhase": "repair",
+  "firstProcess": {
+    "pid": 21100,
+    "exitCode": 1,
+    "signal": null
+  },
+  "baseline": {
+    "taskId": "AaKYn1L5sHh71aiL3iQD",
+    "analysisId": "de571e07-738f-4df7-94a8-8e5154c6e3ef",
+    "sha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+    "issueKey": "AaKXyC4K23VFyXbgKNtY",
+    "lineNumber": 81
+  },
+  "status": "verified",
+  "resumedAt": "2026-12-21T12:42:07.463Z",
+  "reusedBaseline": true,
+  "repairCommitCount": 1,
+  "finalStatus": "verified",
+  "testedSha": "73b6d0802981ba4bd4c97b9667daaef0f326a0af",
+  "sonarSha": "73b6d0802981ba4bd4c97b9667daaef0f326a0af",
+  "qualityGate": "OK",
+  "firstResumeExitCode": 2,
+  "resumeCount": 2
+}

@@ -1,0 +1,21 @@
+{
+  "runId": "89732909-5d87-4eb2-a7cb-16d0f0c62bbd",
+  "status": "blocked",
+  "steps": {
+    "discover": {
+      "taskId": "AaKdCzjtWjjalCENLJCd",
+      "analysisId": "46662be9-ed75-4faa-aa8e-de4b1c0e4445",
+      "sha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+      "issueKey": "AaKXyC4K23VFyXbgKNtY",
+      "lineNumber": 81
+    }
+  },
+  "error": "repair: Tirion candidates did not preserve the caller interruption",
+  "baseSha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+  "sonarProject": "failure-path-repair-nightshift_vernacular-vnc",
+  "inFlight": null,
+  "omegaRunId": "workflow_run_e47dfdfc-8699-49e3-97e4-5d3f24be4c82",
+  "omegaRunIds": [
+    "workflow_run_e47dfdfc-8699-49e3-97e4-5d3f24be4c82"
+  ]
+}

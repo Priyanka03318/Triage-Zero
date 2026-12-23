@@ -1,0 +1,24 @@
+From ce14a39b06ec5deb67abff78133d3cc865598a7f Mon Sep 17 00:00:00 2001
+From: Failure Path Repair <fpr@example.invalid>
+Date: Mon, 21 Dec 2026 16:42:06 +0530
+Subject: [PATCH] fix(vnc): preserve shutdown interruption
+
+---
+ .../java/com/shinyhut/vernacular/client/ClientEventHandler.java  | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java b/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
+index 39161f8..76180fc 100644
+--- a/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
++++ b/src/main/java/com/shinyhut/vernacular/client/ClientEventHandler.java
+@@ -79,6 +79,7 @@ public class ClientEventHandler {
+                 framebufferUpdateLoop.join(1000);
+             }
+         } catch (InterruptedException ignored) {
++            Thread.currentThread().interrupt();
+         }
+     }
+ 
+-- 
+2.56.0.windows.3
+

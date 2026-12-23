@@ -1,0 +1,34 @@
+{
+  "runId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0",
+  "status": "verified",
+  "steps": {
+    "discover": {
+      "taskId": "AaKYwhZ3mAPKbdyxs-gP",
+      "analysisId": "1b5ee9ed-3a25-4e0b-9f02-1c527f156df3",
+      "sha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+      "issueKey": "AaKXyC4K23VFyXbgKNtY",
+      "lineNumber": 81
+    },
+    "repair": {
+      "candidate": "0b44382201f4b4d7492cdd9645352677e8a0ae50"
+    },
+    "replay": {
+      "testedSha": "0b44382201f4b4d7492cdd9645352677e8a0ae50",
+      "passed": 86
+    },
+    "verify": {
+      "taskId": "AaKYxT-b5nGDUYQRwbHt",
+      "analysisId": "4d41dfda-bbe5-43a7-b274-386caa42b9ea",
+      "sha": "0b44382201f4b4d7492cdd9645352677e8a0ae50",
+      "gate": "OK"
+    }
+  },
+  "error": "",
+  "baseSha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+  "sonarProject": "failure-path-repair-nightshift_vernacular-vnc",
+  "inFlight": null,
+  "omegaRunId": "workflow_run_a550d025-50fc-4f16-9902-5523cb381cef",
+  "omegaRunIds": [
+    "workflow_run_a550d025-50fc-4f16-9902-5523cb381cef"
+  ]
+}

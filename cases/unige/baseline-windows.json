@@ -1,0 +1,14 @@
+{
+  "repoPath": "C:/path/to/separate/unige-events",
+  "commit": "ec2ca986f11b14d7211511ac13af21c4bbee9e67",
+  "cwd": "backend",
+  "javaMajor": 21,
+  "command": "powershell.exe",
+  "args": [
+    "-NoProfile",
+    "-NonInteractive",
+    "-Command",
+    "$ErrorActionPreference = 'Stop'; & .\\mvnw.cmd -B '-Dtest=FileStorageServiceTest#saveImage_s3PutFails_throwsInternalServerError+saveImage_deleteOldFails_uploadSucceeds' test; exit $LASTEXITCODE"
+  ],
+  "timeoutMs": 300000
+}

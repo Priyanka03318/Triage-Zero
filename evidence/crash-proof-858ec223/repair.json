@@ -1,0 +1,33 @@
+{
+  "runId": "858ec223-df2d-4a13-ae4a-d0cee5d5d95c",
+  "status": "verified",
+  "steps": {
+    "discover": {
+      "taskId": "AaKYn1L5sHh71aiL3iQD",
+      "analysisId": "de571e07-738f-4df7-94a8-8e5154c6e3ef",
+      "sha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+      "issueKey": "AaKXyC4K23VFyXbgKNtY",
+      "lineNumber": 81
+    },
+    "repair": {
+      "candidate": "73b6d0802981ba4bd4c97b9667daaef0f326a0af"
+    },
+    "replay": {
+      "testedSha": "73b6d0802981ba4bd4c97b9667daaef0f326a0af",
+      "passed": 86
+    },
+    "verify": {
+      "taskId": "AaKYp499ThlwnxbdVNrF",
+      "analysisId": "cd9b2df9-edbb-4174-8e02-4f46eaf53505",
+      "sha": "73b6d0802981ba4bd4c97b9667daaef0f326a0af",
+      "gate": "OK"
+    }
+  },
+  "error": "",
+  "inFlight": null,
+  "omegaRunId": "workflow_run_b3634442-1bfc-4fcc-8a46-67f856817c65",
+  "omegaRunIds": [
+    "workflow_run_65399b40-0630-4a15-bc12-77ae71b71697",
+    "workflow_run_b3634442-1bfc-4fcc-8a46-67f856817c65"
+  ]
+}

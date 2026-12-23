@@ -1,0 +1,81 @@
+{
+  "shiftId": "overnight-01",
+  "startedAt": "2026-12-21T13:16:47.750Z",
+  "segmentStartedAt": "2026-12-21T23:23:49.258Z",
+  "finishedAt": "2026-12-22T05:25:25.325Z",
+  "elapsedSeconds": 21696,
+  "jobs": [
+    {
+      "job": "live-vnc-repair",
+      "kind": "vnc-repair",
+      "runId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0",
+      "status": "verified",
+      "exitCode": 0,
+      "signal": null,
+      "receiptPath": "runs/0772a693-f1b9-47b8-86f3-b505fd8b96a0/repair.json"
+    },
+    {
+      "job": "vnc-baseline",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-baseline",
+      "status": "command_failed",
+      "exitCode": 1,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-vnc-baseline/baseline.json"
+    },
+    {
+      "job": "unige-baseline",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-baseline",
+      "status": "command_failed",
+      "exitCode": 1,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-unige-baseline/baseline.json"
+    },
+    {
+      "job": "unige-candidate",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-candidate",
+      "status": "command_failed",
+      "exitCode": 1,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-unige-candidate/baseline.json"
+    },
+    {
+      "job": "vnc-existing-tests",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-existing-tests",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-vnc-existing-tests/baseline.json"
+    },
+    {
+      "job": "unige-storage-suite",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-storage-suite",
+      "status": "command_failed",
+      "exitCode": 1,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-unige-storage-suite/baseline.json"
+    },
+    {
+      "job": "vnc-candidate-regression",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-candidate-regression",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-vnc-candidate-regression/baseline.json"
+    },
+    {
+      "job": "vnc-candidate-suite",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-candidate-suite",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "receiptPath": "runs/overnight-01-vnc-candidate-suite/baseline.json"
+    }
+  ]
+}

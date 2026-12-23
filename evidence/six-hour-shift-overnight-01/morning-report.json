@@ -1,0 +1,118 @@
+{
+  "shiftId": "overnight-01",
+  "startedAt": "2026-12-21T13:16:47.750Z",
+  "finishedAt": "2026-12-22T05:25:25.325Z",
+  "elapsedSeconds": 21696,
+  "totals": {
+    "jobs": 8,
+    "repairsVerified": 1,
+    "checksPassed": 3,
+    "bugsReproduced": 1,
+    "setupErrors": 3,
+    "failuresReported": 0,
+    "repairsBlocked": 0
+  },
+  "jobs": [
+    {
+      "id": "live-vnc-repair",
+      "kind": "vnc-repair",
+      "runId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0",
+      "testStatus": "verified",
+      "diagnosis": null,
+      "reason": null,
+      "outcome": "repair_verified",
+      "repair": {
+        "runId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0",
+        "status": "verified",
+        "baselineSha": "71bf1b2e06b1e2d2f22e2291f1601795e7078f10",
+        "candidateSha": "0b44382201f4b4d7492cdd9645352677e8a0ae50",
+        "testedSha": "0b44382201f4b4d7492cdd9645352677e8a0ae50",
+        "sonarSha": "0b44382201f4b4d7492cdd9645352677e8a0ae50",
+        "gate": "OK",
+        "testsPassed": 86,
+        "error": "",
+        "changedFiles": [],
+        "changePath": null,
+        "issueKey": "AaKXyC4K23VFyXbgKNtY"
+      },
+      "relatedRepairRunId": null
+    },
+    {
+      "id": "vnc-baseline",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-baseline",
+      "testStatus": "command_failed",
+      "diagnosis": "assertion_failed",
+      "reason": "VNC shutdown lost the caller’s interrupt flag.",
+      "outcome": "bug_reproduced",
+      "repair": null,
+      "relatedRepairRunId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0"
+    },
+    {
+      "id": "unige-baseline",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-baseline",
+      "testStatus": "command_failed",
+      "diagnosis": "setup_error",
+      "reason": "Select the JDK required by this repository and rerun the test.",
+      "outcome": "setup_error",
+      "repair": null,
+      "relatedRepairRunId": null
+    },
+    {
+      "id": "unige-candidate",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-candidate",
+      "testStatus": "command_failed",
+      "diagnosis": "setup_error",
+      "reason": "Select the JDK required by this repository and rerun the test.",
+      "outcome": "setup_error",
+      "repair": null,
+      "relatedRepairRunId": null
+    },
+    {
+      "id": "vnc-existing-tests",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-existing-tests",
+      "testStatus": "passed",
+      "diagnosis": null,
+      "reason": null,
+      "outcome": "check_passed",
+      "repair": null,
+      "relatedRepairRunId": "0772a693-f1b9-47b8-86f3-b505fd8b96a0"
+    },
+    {
+      "id": "unige-storage-suite",
+      "kind": "baseline",
+      "runId": "overnight-01-unige-storage-suite",
+      "testStatus": "command_failed",
+      "diagnosis": "setup_error",
+      "reason": "Select the JDK required by this repository and rerun the test.",
+      "outcome": "setup_error",
+      "repair": null,
+      "relatedRepairRunId": null
+    },
+    {
+      "id": "vnc-candidate-regression",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-candidate-regression",
+      "testStatus": "passed",
+      "diagnosis": null,
+      "reason": null,
+      "outcome": "check_passed",
+      "repair": null,
+      "relatedRepairRunId": null
+    },
+    {
+      "id": "vnc-candidate-suite",
+      "kind": "baseline",
+      "runId": "overnight-01-vnc-candidate-suite",
+      "testStatus": "passed",
+      "diagnosis": null,
+      "reason": null,
+      "outcome": "check_passed",
+      "repair": null,
+      "relatedRepairRunId": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+From 3b32e78469485efe0dafc32a78e7e40d0835eb2e Mon Sep 17 00:00:00 2001
+From: Failure Path Repair <failure-path-repair@example.invalid>
+Date: Mon, 21 Dec 2026 06:15:56 +0530
+Subject: [PATCH] test(storage): cover exception cause preservation on failed
+ upload
+
+---
+ .../ch/unige/events/service/FileStorageServiceTest.java   | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/backend/src/test/java/ch/unige/events/service/FileStorageServiceTest.java b/backend/src/test/java/ch/unige/events/service/FileStorageServiceTest.java
+index e149d45e..754d8f98 100644
+--- a/backend/src/test/java/ch/unige/events/service/FileStorageServiceTest.java
++++ b/backend/src/test/java/ch/unige/events/service/FileStorageServiceTest.java
+@@ -161,7 +161,7 @@ class FileStorageServiceTest {
+     // --- saveImage: S3 putObject failure ---
+ 
+     @Test
+-    void saveImage_s3PutFails_throwsInternalServerError(@TempDir Path tmp) throws IOException {
++    void saveImage_s3PutFails_preservesCause(@TempDir Path tmp) throws IOException {
+         Path file = tmp.resolve("img.jpg");
+         Files.write(file, new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+ 
+@@ -170,13 +170,15 @@ class FileStorageServiceTest {
+         when(upload.uploadedFile()).thenReturn(file);
+         when(upload.size()).thenReturn(12L);
+ 
++        RuntimeException uploadFailure = new RuntimeException("S3 unavailable");
+         S3Client s3 = mock(S3Client.class);
+         when(s3.putObject(any(PutObjectRequest.class), any(RequestBody.class)))
+-                .thenThrow(new RuntimeException("S3 unavailable"));
++                .thenThrow(uploadFailure);
+         FileStorageService svc = service(s3);
+ 
+-        assertThrows(InternalServerErrorException.class,
++        InternalServerErrorException thrown = assertThrows(InternalServerErrorException.class,
+                 () -> svc.saveImage(upload, "folder", FileStorageService.MAX_AVATAR_BYTES, null));
++        assertSame(uploadFailure, thrown.getCause());
+     }
+ 
+     // --- saveImage: happy path ---

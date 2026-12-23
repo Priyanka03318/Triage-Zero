@@ -1,0 +1,18 @@
+{"at":"2026-12-21T12:40:52.710Z","type":"run_started","runId":"858ec223-df2d-4a13-ae4a-d0cee5d5d95c","inFlight":null}
+{"at":"2026-12-21T12:40:52.744Z","type":"phase_started","phase":"discover"}
+{"at":"2026-12-21T12:41:55.725Z","type":"phase_completed","phase":"discover"}
+{"at":"2026-12-21T12:41:55.750Z","type":"phase_started","phase":"repair"}
+{"at":"2026-12-21T12:42:07.463Z","type":"run_resumed","runId":"858ec223-df2d-4a13-ae4a-d0cee5d5d95c","inFlight":"repair"}
+{"at":"2026-12-21T12:42:08.429Z","type":"phase_reused","phase":"discover"}
+{"at":"2026-12-21T12:42:08.446Z","type":"phase_started","phase":"repair"}
+{"at":"2026-12-21T12:44:14.727Z","type":"phase_failed","phase":"repair","error":"repair: Tirion candidates did not preserve the caller interruption"}
+{"at":"2026-12-21T12:44:14.740Z","type":"run_finished","status":"blocked"}
+{"at":"2026-12-21T12:46:57.249Z","type":"run_resumed","runId":"858ec223-df2d-4a13-ae4a-d0cee5d5d95c","inFlight":null}
+{"at":"2026-12-21T12:46:58.222Z","type":"phase_reused","phase":"discover"}
+{"at":"2026-12-21T12:46:58.240Z","type":"phase_started","phase":"repair"}
+{"at":"2026-12-21T12:48:19.350Z","type":"phase_completed","phase":"repair"}
+{"at":"2026-12-21T12:48:19.368Z","type":"phase_started","phase":"replay"}
+{"at":"2026-12-21T12:49:02.027Z","type":"phase_completed","phase":"replay"}
+{"at":"2026-12-21T12:49:02.044Z","type":"phase_started","phase":"verify"}
+{"at":"2026-12-21T12:50:56.147Z","type":"phase_completed","phase":"verify"}
+{"at":"2026-12-21T12:50:56.179Z","type":"run_finished","status":"verified"}
