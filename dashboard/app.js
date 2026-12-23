@@ -234,8 +234,113 @@ function renderRepairCards(repairs) {
     grid.append(field('Matching Sonar result', sonarWrap));
 
     article.append(grid);
+
+    // 8. Structured 5-Stage Incident Triage & Approval Package
+    if (card.triage) {
+      article.append(renderTriagePanel(card));
+    }
     container.append(article);
   }
+}
+
+const approvalLabels = {
+  pending_review: ['Pending human review', 'amber'],
+  approved: ['Approved', 'good'],
+  rejected: ['Rejected', 'bad'],
+  sent_back: ['Sent back for revision', 'amber'],
+};
+
+function renderTriagePanel(card) {
+  const t = card.triage;
+  const det = el('details', null, 'triage-panel');
+  det.open = true;
+  const [statusText, statusTone] = approvalLabels[t.approval.status] ?? approvalLabels.pending_review;
+  const summary = el('summary', null, 'triage-summary');
+  summary.append(
+    el('span', '5-Stage Investigation & Approval Package'),
+    el('span', `${t.observe.verdict} · Severity: ${t.observe.severity} · ${statusText}`, `pill ${statusTone}`)
+  );
+  det.append(summary);
+
+  const body = el('div', null, 'triage-grid');
+
+  // Stage 1: Observe & Detect
+  const obs = el('div');
+  obs.append(
+    el('p', `${t.observe.verdict} · Domain: ${t.observe.domain}`),
+    el('p', `Severity: ${t.observe.severity} — ${t.observe.signal}`, 'sub')
+  );
+  body.append(field('1. Observe & Detect', obs, '', t.observe.severity, t.observe.severity === 'High' ? 'bad' : t.observe.severity === 'Info' ? 'good' : 'amber'));
+
+  // Stage 2: Investigate
+  const inv = el('div');
+  const hypList = el('ul', null, 'triage-list');
+  for (const h of t.investigate.hypotheses) {
+    const li = el('li');
+    const hTone = h.status === 'confirmed' ? 'good' : h.status === 'ruled_out' ? 'amber' : '';
+    li.append(el('span', h.status.replace('_', ' '), `triage-tag ${hTone}`), document.createTextNode(` ${h.statement}`));
+    hypList.append(li);
+  }
+  inv.append(hypList, el('p', `Dependencies: ${t.investigate.dependencies.join(' · ')}`, 'sub'));
+  body.append(field('2. Investigate (Hypotheses & Dependencies)', inv));
+
+  // Stage 3: Diagnose
+  const diag = el('div');
+  diag.append(el('p', t.diagnose.rootCause));
+  const chain = el('ol', null, 'causal-chain');
+  for (const step of t.diagnose.causalChain) chain.append(el('li', step));
+  diag.append(chain, el('p', `Confidence: ${t.diagnose.confidence.level} (${t.diagnose.confidence.score}%) — ${t.diagnose.confidence.basis}`, 'sub'));
+  body.append(field('3. Diagnose (Causal Chain & Confidence)', diag, 'full', `${t.diagnose.confidence.level} ${t.diagnose.confidence.score}%`, t.diagnose.confidence.level === 'High' ? 'good' : 'amber'));
+
+  // Stage 4: Recommend
+  const rec = el('div');
+  rec.append(
+    el('p', `Remediation: ${t.recommend.remediation}`),
+    el('p', `Risks: ${t.recommend.risks} · Impact: ${t.recommend.impact}`, 'sub'),
+    el('p', `Validation: ${t.recommend.validation}`, 'sub'),
+    el('p', `Rollback: ${t.recommend.rollback}`, 'sub')
+  );
+  body.append(field('4. Recommend (Risks, Impact, Validation & Rollback)', rec, 'full'));
+
+  // Stage 5: Approval Package
+  const appBox = el('div', null, 'approval-box');
+  const noteInput = el('input', null, 'approval-note');
+  noteInput.type = 'text';
+  noteInput.placeholder = 'Optional reviewer note (saved with decision)…';
+  noteInput.value = t.approval.note || '';
+  const btnRow = el('div', null, 'approval-actions');
+  const canApprove = Boolean(latest?.controls?.enabled);
+  for (const [decision, label, cls] of [
+    ['approved', 'Approve', 'btn-green'],
+    ['sent_back', 'Send back', 'btn-amber'],
+    ['rejected', 'Reject', 'btn-danger'],
+  ]) {
+    const b = el('button', label, `btn ${cls}`);
+    b.type = 'button';
+    b.disabled = !canApprove;
+    b.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/approval', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ shift: currentShift, cardId: card.id, decision, note: noteInput.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) alert(data.error || `Approval failed (${res.status})`);
+      } finally {
+        lastPayload = '';
+        void refresh();
+      }
+    });
+    btnRow.append(b);
+  }
+  const meta = el('p', t.approval.decidedAt ? `Recorded ${clock.format(new Date(t.approval.decidedAt))}${t.approval.note ? ` — "${t.approval.note}"` : ''}` :
+    canApprove ? 'Awaiting human engineer decision.' : 'Read-only historical shift — approval controls disabled.', 'sub');
+  appBox.append(noteInput, btnRow, meta);
+  body.append(field('5. Human Approval Package', appBox, 'full', statusText, statusTone));
+
+  det.append(body);
+  return det;
 }
 
 function renderControls(data) {

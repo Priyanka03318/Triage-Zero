@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { appendEvent } from '../src/checkpoint.mjs';
 import { classifyBaseline } from '../src/failure-investigation.mjs';
+import { APPROVAL_DECISIONS, buildTriageReport } from '../src/triage-report.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const defaultShift = process.argv[2] ?? 'v2-rehearsal-01';
@@ -492,13 +493,19 @@ async function snapshot(shiftId) {
     displayName: meta?.displayName ?? null,
   };
 
+  const approvals = (await json(join(dir, 'approvals.json'))) ?? {};
+  const repairs = buildRepairCards(jobs).map(card => ({
+    ...card,
+    triage: buildTriageReport(card, approvals[card.id] ?? null),
+  }));
+
   return {
     shift: shiftId,
     startedAt: start?.at,
     resumedAt: resumed?.at,
     finishedAt: end?.at,
     jobs,
-    repairs: buildRepairCards(jobs),
+    repairs,
     outcomes,
     recovery,
     morning,
@@ -608,6 +615,28 @@ async function handleControl(body) {
   return { code: 400, payload: { error: 'Unhandled action.' } };
 }
 
+async function handleApproval(body) {
+  const shiftId = body.shift ?? defaultShift;
+  const cardId = body.cardId;
+  const decision = body.decision;
+  const note = typeof body.note === 'string' ? body.note.slice(0, 400).trim() : '';
+  if (!shiftPattern.test(shiftId) || !safeId.test(cardId ?? '') || !APPROVAL_DECISIONS.includes(decision)) {
+    return { code: 400, payload: { error: 'Invalid shift, cardId, or decision (approved | rejected | sent_back).' } };
+  }
+  const dir = join(root, 'runs', `shift-${shiftId}`);
+  const meta = await json(join(dir, 'control.json'));
+  if (!meta?.controllable) {
+    return { code: 403, payload: { error: 'Historical shifts are read-only — approval decisions cannot be modified.' } };
+  }
+  const approvalsPath = join(dir, 'approvals.json');
+  const approvals = (await json(approvalsPath)) ?? {};
+  const entry = { decision, note, decidedAt: new Date().toISOString() };
+  approvals[cardId] = entry;
+  await writeFile(approvalsPath, JSON.stringify(approvals, null, 2) + '\n');
+  await appendEvent(dir, 'approval_recorded', { shiftId, cardId, decision, note });
+  return { code: 200, payload: { ok: true, cardId, approval: entry } };
+}
+
 const server = createServer(async (request, response) => {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -622,6 +651,12 @@ const server = createServer(async (request, response) => {
     if (request.method === 'POST' && url.pathname === '/api/shift/control') {
       const body = await readBody(request);
       const { code, payload } = await handleControl(body);
+      response.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(payload));
+      return;
+    }
+    if (request.method === 'POST' && url.pathname === '/api/approval') {
+      const body = await readBody(request);
+      const { code, payload } = await handleApproval(body);
       response.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(payload));
       return;
     }
