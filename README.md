@@ -28,6 +28,7 @@ Displays one card per bug/item with findings, baseline assertions (`Bug reproduc
 | **[Approval Packages](docs/APPROVAL_PACKAGES.md)** | Human-review packages for verified fixes, crash/restart proof, and rejected proposals |
 | **[Reasoning & Execution Traces](docs/REASONING_TRACES.md)** | Index of saved Omega phase traces, shift queues, unplug/resume logs, and notes on raw model drafts |
 | **[Usage Declaration](docs/USAGE_DECLARATION.md)** | Full disclosure of Omega, Tirion, Ollama models, AI coding assistants, test repos, and manual interventions |
+| **[Model Versions, Prompts & Config](docs/MODEL_CONFIG.md)** | Exact model versions, prompts, seeds/determinism notes, masking & prompt-injection guards, and provenance |
 
 ## Key Capabilities
 
