@@ -99,14 +99,24 @@ function updateClock() {
   const resumeElapsed = byId('resume-elapsed');
   resumeElapsed.hidden = !latest?.resumedAt;
   if (!latest?.startedAt) { byId('elapsed').textContent = '—'; return; }
-  const endTs = latest.finishedAt ? Date.parse(latest.finishedAt) : Date.now();
+  const c = latest.controls ?? {};
+  const resumedTs = c.resumedAt ? Date.parse(c.resumedAt) : 0;
+  const pausedTs = c.pausedAt ? Date.parse(c.pausedAt) : 0;
+  const unpluggedTs = c.unpluggedAt ? Date.parse(c.unpluggedAt) : 0;
+  const isStoppedAtPause = !c.isRunning && pausedTs > 0 && pausedTs >= resumedTs && pausedTs >= unpluggedTs;
+  const isStoppedAtUnplug = !c.isRunning && unpluggedTs > 0 && unpluggedTs >= resumedTs && unpluggedTs > pausedTs;
+  const endTs = latest.finishedAt ? Date.parse(latest.finishedAt) :
+    isStoppedAtPause ? pausedTs :
+    isStoppedAtUnplug ? unpluggedTs :
+    Date.now();
   const formatElapsed = from => {
     const seconds = Math.max(0, Math.floor((endTs - Date.parse(from)) / 1000));
     return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
       .map(part => String(part).padStart(2, '0')).join(':');
   };
-  byId('elapsed').textContent = formatElapsed(latest.startedAt);
-  if (latest.resumedAt) resumeElapsed.textContent = 'Since resume: ' + formatElapsed(latest.resumedAt);
+  const suffix = isStoppedAtPause ? ' (paused)' : isStoppedAtUnplug ? ' (stopped)' : '';
+  byId('elapsed').textContent = formatElapsed(latest.startedAt) + suffix;
+  if (latest.resumedAt) resumeElapsed.textContent = 'Since resume: ' + formatElapsed(latest.resumedAt) + suffix;
 }
 
 function renderPatch(diff) {
