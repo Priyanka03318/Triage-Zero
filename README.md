@@ -20,6 +20,15 @@ Displays one card per bug/item with findings, baseline assertions (`Bug reproduc
 
 ---
 
+## Documentation & Submission Artifacts
+
+| Document | Contents |
+| --- | --- |
+| **[Design Document](docs/DESIGN.md)** | Architecture, core components, safety invariants, recovery design, and scope limits |
+| **[Approval Packages](docs/APPROVAL_PACKAGES.md)** | Human-review packages for verified fixes, crash/restart proof, and rejected proposals |
+| **[Reasoning & Execution Traces](docs/REASONING_TRACES.md)** | Index of saved Omega phase traces, shift queues, unplug/resume logs, and notes on raw model drafts |
+| **[Usage Declaration](docs/USAGE_DECLARATION.md)** | Full disclosure of Omega, Tirion, Ollama models, AI coding assistants, test repos, and manual interventions |
+
 ## Key Capabilities
 
 - **Checkpoint-backed workflow:** `discover` → `repair` → `replay` → `verify` coordinated on Omega with JSON receipts (`repair.json`) and append-only event traces (`events.ndjson`).
