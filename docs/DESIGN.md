@@ -1,29 +1,58 @@
-# Triage Zero Round 2 design
+# Triage Zero design
 
 ## Purpose
 
-Triage Zero investigates data-platform alerts and prepares an evidence-backed package for an engineer to review. The agent can collect observations and suggest changes. A human review records a decision against a specific package and applies zero changes.
+Triage Zero takes one alert from a data platform, works out what went wrong, and hands an engineer a cited package to approve, reject, or send back. It is an advisor. It has no code path that changes an investigated system.
 
-## Components
+## Architecture
+
+```mermaid
+flowchart LR
+  P["Shipment pipeline (live)"] --> IN["Alert intake"]
+  F["Incident files (replay)"] --> IN
+  IN --> M["Mask secrets, index records"]
+  M --> O["Omega stages"]
+  O <--> T["Read-only evidence tools"]
+  O <--> G["Gemini, structured output"]
+  O --> C["Citation and evidence checks (code)"]
+  C --> K["Fingerprinted package"]
+  K --> H{"Human decision"}
+```
 
 | Component | Responsibility |
 | --- | --- |
-| Node.js backend and dashboard | Receive demo alerts or replay files, show evidence and run progress, and record decisions locally. |
-| Omega 1.8.3 | Execute the Observe, Investigate, Diagnose, and Recommend phases with bounded evidence tools. |
-| Gemini Developer API | Generate structured detection, rival hypotheses, diagnosis, and an optional recommendation. The backend checks the schema and verifies exact evidence excerpts. |
-| Optional SonarQube Cloud connector | Read existing findings when the investigation requests relevant code evidence. Results are supplementary and their source revision is unverified. |
+| Node.js server and dashboard | Receive alerts, stream progress, serve packages, record decisions. Listens on the local address only. |
+| Omega 1.8.3 | Runs the Observe, Investigate, Diagnose, and Recommend stages. |
+| Gemini | Proposes hypotheses, chooses reads, explains the cause, and drafts the fix. |
+| Evidence tools | Eight read-only searches over the incident's records. The model supplies a tool name and search terms and never a path, address, or command. |
+| SonarQube Cloud (optional) | Adds existing code findings. They are marked as unverified and cannot prove a cause alone. |
 
-## From alert to decision
+## How an investigation runs
 
-1. The shipment demo posts an authenticated alert and telemetry after its loader rejects a synthetic event. Replay imports use text or named files. The inbox identifies provenance.
-2. The backend masks supplied material and classifies it by source. Log retrieval ranks matching terms, errors, warnings, and proximity to the alert. Common timestamp formats normalize to UTC. JSON array items retain distinct locators and timestamps.
-3. Gemini receives masked, bounded excerpts. Omega logs the tools used and the model calls. The backend verifies citations, requires independent operational sources for a root cause, and downgrades unsupported conclusions to inconclusive. Upstream throttling can pause and retry within the run budget.
-4. A supported root cause may receive a remediation preview with impact, risks, validation, alternatives, and rollback. Evidence-backed false alarms can be confirmed without remediation. A reviewer can reject or send back any fresh package. A source revision change blocks decisions on the stale package.
+1. **Observe.** Input is masked. Every tool runs once so the model starts with the alert, the most relevant log lines, recent changes, metrics, schema, access, and lineage. Repeated log lines are grouped so that one rare error is not buried under hundreds of symptoms.
+2. **Investigate.** The model compares causes and picks reads that could rule one out. For anything other than a false alarm, code asks it to continue when it has fewer than two causes or has not run a targeted read of its own. After two reminders the run moves on and records the unmet check.
+3. **Diagnose.** The model drafts a mechanism and causal chain. Code decides whether the evidence supports it.
+4. **Recommend.** A supported cause gets a specific change with risks, impact, validation, and rollback. Causes outside the team, such as a provider outage, get a workaround.
+5. **Review.** The run stops. Only a person can record a decision.
 
-## State and boundaries
+## Why the result can be trusted
 
-Run journals record evidence, hypothesis updates, failures, and decisions. The immutable package has a fingerprint tied to the incident revision. The reviewer name and session are device-local. A restart marks an interrupted run as failed so the operator can start another investigation. The runtime uses a loopback-only server, scoped inputs, and read-only investigated-system access.
+| Risk | Control |
+| --- | --- |
+| Invented evidence | Every citation must match a stored record from this run exactly. A failed diagnosis or recommendation is sent back once with the reasons, then withheld. |
+| Overconfident cause | A root cause needs two independent operational sources, a cited chain in time order, and a real incident. Otherwise the result is inconclusive and lists what is missing. |
+| Model-set confidence | Code awards the points. The score measures evidence and is not a probability. |
+| Instructions hidden in data | All records are passed as untrusted data. Steering text is shown to the reviewer. The model has no tool that can write or approve. |
+| Leaked secrets | Masking runs on import and again before each Gemini request. |
+| Outdated approval | The package is tied to the evidence revision. If the evidence changes, a pending package cannot be approved and an approved one is marked as changed. |
+| Provider failure | Rate limits and server errors retry inside a five-minute limit. A run that still fails says so and produces no package. |
 
-The live demo represents a producer-submitted telemetry snapshot. Production authentication and continuous source polling are outside this demo. The confidence score is an evidence rubric. The twelve synthetic replays measure label agreement, and package quality requires human review.
+## Limits
 
-See [model configuration](MODEL_CONFIG.md), [approval packages](APPROVAL_PACKAGES.md), and [trace format](REASONING_TRACES.md).
+- The live demo sends a snapshot from a local pipeline. It does not poll a cloud account.
+- Reviewer names are typed and not verified.
+- Diagnosis quality depends on Gemini and can vary between runs.
+- Masking and steering detection use patterns and cannot catch everything.
+- The evaluation is synthetic and written by the team. It measures label agreement.
+
+See [model configuration](MODEL_CONFIG.md), [approval packages](APPROVAL_PACKAGES.md), and [traces](REASONING_TRACES.md).

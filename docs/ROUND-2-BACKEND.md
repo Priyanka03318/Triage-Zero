@@ -32,6 +32,8 @@ Run state is `queued`, `running`, `awaiting_review`, `decided` or `failed`. Use 
 
 ## Verification and scope
 
-`npm run test:round2` covers the real Omega stages through an injected model double, approval and live-source revisions, evidence rejection, usage and exports, and provider request contracts. `npm run evaluate:round2` runs Gemini on twelve synthetic fixtures and saves real packages, traces, and label agreement under [samples](../samples/).
+`npm run test:round2` covers the real Omega stages through an injected model double, approval and live-source revisions, evidence rejection, usage and exports, and provider request contracts. `npm run evaluate:round2` runs Gemini on fifteen synthetic fixtures and saves real packages, traces, and label agreement under [samples](../samples/).
+
+Run `npm run demo:recorded` to browse saved evaluation runs without a model key. `runMode` is `recorded` for those runs and `fresh` for new ones.
 
 The live demo consumes telemetry submitted by the producer as a snapshot. Freshness updates when an authenticated producer republishes that alert with updated observations. Folder-style evidence can be imported as named text files via the API. Cross-run context reuse and production reviewer authentication remain future work.

@@ -123,7 +123,7 @@ export function incidentView(route, incident, run, runs, events, connection, evi
   const finished = Boolean(diagnosis);
   const title = tabs.find(([id]) => id === tab)[1];
   const failure = run?.status === 'failed';
-  const runOptions = runs.map(item => [item.runId, `${time(item.startedAt)} · ${label(item.status)}`]);
+  const runOptions = runs.map(item => [item.runId, `${time(item.startedAt)} · ${label(item.runId === run?.runId ? run.status : item.status)}${item.runMode === 'recorded' ? ' · Recorded' : ''}`]);
   if (!run || !runs.some(item => item.runId === run.runId)) {
     runOptions.unshift([run?.runId ?? '-', run ? 'Selected run' : 'Select a run']);
   }
@@ -140,7 +140,7 @@ export function incidentView(route, incident, run, runs, events, connection, evi
       start(incident.incidentId, failure ? 'Retry investigation' : 'Run investigation') :
       (finished && tab !== 'review' ? `<a class="button primary" href="${incidentLink(route.incidentId, run.runId, 'review')}">Open human review</a>` : ''))}
     <div class="incident-context">
-    <div><strong>${e(incident.alert?.resourceId ?? 'Incident')}</strong><div class="run-meta">${state(incident.sourceMode)}${state(run?.status ?? 'Not investigated')}
+    <div><strong>${e(incident.alert?.resourceId ?? 'Incident')}</strong><div class="run-meta">${state(incident.sourceMode)}${run?.runMode === 'recorded' ? pill('Recorded run', 'warn') : ''}${state(run?.status ?? 'Not investigated')}
     ${run?.detection?.severity ? severity(run.detection.severity) : ''}
     ${finished && run.review.reviewState !== 'pending' ? state(run.review.reviewState) : ''}${finished && run.review.freshness !== 'fresh' ? state(run.review.freshness) : ''}
     ${run?.parentRunId ? `<a class="pill" href="${incidentLink(route.incidentId, run.parentRunId, 'review')}">Previous review</a>` : ''}</div></div>
@@ -161,10 +161,12 @@ function overview(incident, run) {
   const s = d.confidence.score;
   return `<div class="grid"><div class="stack">
     ${d.outcome === 'inconclusive' ? section('Missing evidence', list(d.missingEvidence)) : ''}
-    ${section(d.headline, claim(d.mechanism) + (d.causalChain.length ?
+    ${section(d.headline, (d.mechanism ? citations(d.mechanism.citations) : claim(d.mechanism)) + (d.causalChain.length ?
     `<ol class="chain">${d.causalChain.map(link => `<li>${claim(link)}</li>`).join('')}</ol>` : ''))}
     ${section('Detection and impact', `<div class="run-meta">${state(run.detection.verdict)}${state(run.detection.domain)}</div>
       ${claim(run.detection.rationale)}${claim(run.detection.impact)}`)}
+    ${run.safety?.ignoredInstructions?.length ? section('Instructions ignored', '<p>Text inside the incident data tried to steer the investigation. It was treated as evidence only.</p>' +
+    run.safety.ignoredInstructions.map(item => `<p>“${e(item.quote)}”</p>${citations([item])}`).join('')) : ''}
     </div><div class="stack">${section('Evidence confidence', `<h3>${e(s)}/100 · ${e(label(d.confidence.level))}</h3>
       ${meter(s, 'Evidence confidence')}<p class="muted">Rubric score based on available evidence.</p>
       ${keys(d.confidence.factors.map(factor => [label(factor.code), String(factor.points)]))}`)}${alert}</div></div>`;
@@ -176,12 +178,16 @@ function investigation(run, events, connection) {
   const hypotheses = events.findLast(event => event.type === 'hypothesis_updated')?.data.hypotheses ?? run?.hypotheses ?? [];
   const title = event => {
     const data = event.data ?? {};
-    if (event.type === 'tool_called') return 'Read requested · ' + label(data.tool);
+    if (event.type === 'tool_called') return data.chosenBy === 'agent'
+      ? 'Agent check · ' + label(data.tool) + (data.query ? ' “' + data.query + '”' : '') + (data.testing ? ' to test ' + data.testing : '')
+      : 'Baseline read · ' + label(data.tool);
     if (event.type === 'tool_returned') return 'Read returned · ' + data.count + ' records · ' + label(data.status);
     if (event.type === 'evidence_added') return 'Evidence ' + data.id + ' · ' + data.source;
     if (event.type === 'stage_changed') return 'Stage · ' + label(data.stage);
-    if (event.type === 'model_waiting') return 'Gemini rate limit · Retrying in ' + Math.ceil(data.waitMs / 1000) + ' s';
+    if (event.type === 'model_waiting') return (data.reason === 'service_unavailable' ? 'Gemini unavailable' : 'Gemini rate limit') + ' · Retrying in ' + Math.ceil(data.waitMs / 1000) + ' s';
     if (event.type === 'model_called') return (data.error ? 'Model request failed · ' : 'Model response · ') + label(data.purpose);
+    if (event.type === 'instruction_ignored') return 'Ignored an instruction inside ' + data.evidenceId;
+    if (event.type === 'claim_dropped') return data.reason ?? 'Claim removed';
     if (event.type === 'investigation_update') return data.message ?? 'Investigation update';
     return label(event.type);
   };
@@ -233,7 +239,7 @@ function recommendation(run) {
   const r = run?.recommendation;
   if (!r) return section('Proposed remediation', empty('No remediation proposed',
     run?.diagnosis?.outcome === 'inconclusive' ? 'Obtain the missing evidence before proposing a change.' : 'A proposal requires a grounded diagnosis.'));
-  return section('Proposed remediation', claim(r.summary) + `<pre>${e(r.proposedChange)}</pre><p>${e(r.impact)}</p>`, pill('Preview', 'ok')) +
+  return section('Proposed remediation', claim(r.summary) + `<pre>${e(r.proposedChange)}</pre><p>${e(r.impact)}</p>`, pill(r.action === 'none' ? 'Workaround, no fix to apply' : 'Preview, not applied', 'ok')) +
     `<div class="number-grid separated">${section('Risks', list(r.risks))}${section('Validation', list(r.validation))}
     ${section('Rollback', list(r.rollback))}${section('Alternatives', list(r.alternatives))}</div>`;
 }
@@ -283,7 +289,7 @@ function review(route, run) {
       <div class="actions">${btn('Send back', 'sent_back')}${btn('Reject package', 'rejected', 'danger')}</div></div>`;
   }
   const staleNotice = r.decision && r.freshness !== 'fresh' ? '<p class="callout warn">The evidence has changed since this package was reviewed.</p>' : '';
-  const packageBody = proposal ? `<h2>Proposed change</h2>${claim(proposal.summary)}<pre>${e(proposal.proposedChange)}</pre>
+  const packageBody = proposal ? `<h2>${proposal.action === 'none' ? 'Proposed workaround' : 'Proposed change'}</h2>${claim(proposal.summary)}<pre>${e(proposal.proposedChange)}</pre>
     <h3>Expected impact</h3><p>${e(proposal.impact)}</p><div class="review-checks">
     <div><h3>Risks</h3>${list(proposal.risks)}</div><div><h3>Validation</h3>${list(proposal.validation)}</div>
     <div><h3>Rollback</h3>${list(proposal.rollback)}</div><div><h3>Alternatives</h3>${list(proposal.alternatives)}</div></div>` :
@@ -334,6 +340,7 @@ export function sourcesView(health, report) {
     ['Provider', health.provider], ['Model', health.model ?? 'Set GEMINI_MODEL'],
     ['Configured', health.modelReady ? 'Yes' : 'No'], ['Model calls', number(report.usage?.modelCalls)],
     ['Tool calls', number(report.usage?.toolCalls)], ['Total tokens', number(report.usage?.totalTokens)],
+    ['Calls without token data', number(report.usage?.callsWithoutUsage)],
   ]))}</div><p class="usage-note">Usage totals help track API limits and document model and tool use for the hackathon. Per-run evidence and approval history are in the incident dashboards.</p>
   ${!health.modelReady ? '<p class="callout warn separated">Set GEMINI_API_KEY and GEMINI_MODEL in the backend environment to investigate an alert.</p>' : ''}`;
 }

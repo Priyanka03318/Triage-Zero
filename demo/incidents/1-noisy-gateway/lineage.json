@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    {
+      "id": "gateway"
+    },
+    {
+      "id": "billing-api"
+    },
+    {
+      "id": "billing-db"
+    }
+  ],
+  "edges": [
+    {
+      "from": "billing-db",
+      "to": "billing-api"
+    },
+    {
+      "from": "billing-api",
+      "to": "gateway"
+    }
+  ]
+}

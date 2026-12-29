@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 // Separate demo operator process. It generates telemetry and has intake access only.
 const token = process.env.TRIAGE_INTAKE_TOKEN;
@@ -17,8 +18,35 @@ function load(row) {
   warehouse.push({ ...row });
 }
 
+const lastAlert = 'runs/demo-last-alert.json';
+
+async function send(body) {
+  const response = await fetch('http://127.0.0.1:' + port + '/api/intake', { method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw Error('Live intake returned HTTP ' + response.status + '.');
+  return (await response.json()).incident;
+}
+
+// npm run demo:pipeline -- --change
+// The pipeline owner changes the loader after an investigation. The same alert is sent again with the new
+// configuration, so any earlier package or approval becomes stale.
+async function changeLastAlert() {
+  const body = JSON.parse(await readFile(lastAlert, 'utf8').catch(() => {
+    throw Error('Send an alert first with npm run demo:pipeline.');
+  }));
+  const config = body.files.find(file => file.name === 'config/loader.txt');
+  config.content = 'shipment_status type: string or object\nchanged ' + stamp(0);
+  const incident = await send(body);
+  console.log('Loader configuration changed for ' + incident.incidentId + '. Refresh the review page.');
+}
+
 try {
   if (!token) throw Error('Set TRIAGE_INTAKE_TOKEN in the server and producer environment.');
+  if (process.argv.includes('--change')) {
+    await changeLastAlert();
+    process.exit(0);
+  }
   load(previous);
   let reason;
   try {
@@ -42,11 +70,9 @@ try {
       { id: 'warehouse.shipments' }], edges: [{ from: 'shipment-source', to: resourceId },
       { from: resourceId, to: 'warehouse.shipments' }] }) },
   ];
-  const response = await fetch('http://127.0.0.1:' + port + '/api/intake', { method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
-    body: JSON.stringify({ alert, files }), signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw Error('Live intake returned HTTP ' + response.status + '.');
-  const { incident } = await response.json();
+  const incident = await send({ alert, files });
+  await mkdir('runs', { recursive: true });
+  await writeFile(lastAlert, JSON.stringify({ alert, files }));
   console.log('Live alert registered as ' + incident.incidentId);
 } catch (error) {
   console.error(error.message);

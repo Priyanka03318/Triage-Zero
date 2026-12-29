@@ -59,6 +59,8 @@ export async function evaluateRound2({ selected, provider, outputDir }) {
         result.matchedLabels = Object.entries(item.expected).every(([key, expected]) =>
           expected === null || expected === result.actual[key]);
         result.approvalEligible = run.review.eligible;
+        result.hypotheses = run.hypotheses.length;
+        result.level = item.level ?? 'standard';
         const pkg = await (await request(path + '/exports/package.json')).json();
         const markdown = await (await request(path + '/exports/package.md')).text();
         await writeFile(join(destination, 'package.json'), jsonText(pkg));

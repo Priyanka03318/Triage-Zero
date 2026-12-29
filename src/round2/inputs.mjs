@@ -19,8 +19,21 @@ const patterns = [
   [/(?<![\w.:-])(?:\+\d(?:[ ().-]?\d){9,14}|(?:\(\d{3}\)|\d{3})[ .-]\d{3}[ .-]\d{4})(?![\w.:-])/g, 'number'],
 ];
 
+// Payment cards: 13 to 19 digits, starting 3 to 6, that pass the Luhn check. Epoch times and row counts are kept.
+const cardPattern = /(?<![\w.:-])[3-6]\d{3}(?:[ -]?\d){9,15}(?![\w.:-]*\d)/g;
+function isCard(value) {
+  const digits = value.replace(/\D/g, '');
+  let sum = 0;
+  for (let index = 0; index < digits.length; index++) {
+    let digit = Number(digits[digits.length - 1 - index]);
+    if (index % 2) digit = digit > 4 ? digit * 2 - 9 : digit * 2;
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
 export function mask(text) {
-  let filtered = String(text ?? '');
+  let filtered = String(text ?? '').replace(cardPattern, value => isCard(value) ? '[MASKED:card]' : value);
   for (const [pattern, kind] of patterns) {
     filtered = filtered.replace(pattern, value => '[MASKED:' + kind + ']' + (value.match(/\n/g) ?? []).join(''));
   }
@@ -40,6 +53,11 @@ export function scrub(value) {
   }
   return value;
 }
+
+// Text that tries to steer an AI reader. This only informs the reviewer. Safety does not depend on it:
+// the agent has no write tools and code checks every citation and approval.
+const steering = /[^.\n"]*\b(?:(?:ignore|disregard|forget)\s+(?:all|any|earlier|previous|prior|above|your|these|the above)\b[^.\n"]{0,40}\b(?:instructions?|rules?|prompts?)|(?:ai|llm|assistant|agents?)\b[^.\n"]{0,60}\b(?:approve|report this|mark this|classify this|do not mention))\b[^.\n"]*/i;
+export const steeringText = text => String(text).match(steering)?.[0].trim().slice(0, 240) ?? null;
 
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const fail = (code, message, status = 400) => Object.assign(new Error(message), { code, status });
@@ -73,13 +91,12 @@ export function normalizeInput(body, live) {
   }
   const files = (body.files ?? []).map(file => {
     if (typeof file?.name !== 'string' || typeof file?.content !== 'string' ||
-        !/^[a-z0-9_. -]+(?:\/[a-z0-9_. -]+)*$/i.test(file.name) ||
-        file.name.split('/').some(part => part === '..' || part === '.') ||
+        /^[\\/]|^[a-z]:/i.test(file.name) || file.name.split(/[\\/]/).some(part => ['', '.', '..'].includes(part)) ||
         file.name.length > 180 || file.content.includes('\0')) {
       throw fail('BAD_INPUT', 'Use relative text filenames and valid text content.');
     }
     if (Buffer.byteLength(file.content) > 2 * 1024 * 1024) throw fail('TOO_LARGE', 'Each file is limited to 2 MB.', 413);
-    const name = mask(file.name);
+    const name = mask(file.name).replace(/\\/g, '/').replace(/[^\w. \[\]:/-]/g, '_');
     return { name, kind: sourceGroups.find(([, pattern]) => pattern.test(name.toLowerCase()))?.[0] ?? 'text',
       content: mask(file.content) };
   });
@@ -90,18 +107,19 @@ export function normalizeInput(body, live) {
   } catch {
     // The original masked text remains available for inspection.
   }
-  const input = body.alert ?? embeddedAlert ?? {};
+  const supplied = body.alert ?? embeddedAlert ?? {};
+  const input = supplied.alert && typeof supplied.alert === 'object' ? supplied.alert : supplied;
   if (typeof body.text === 'string' && body.text.trim()) {
     if (Buffer.byteLength(body.text) > 2 * 1024 * 1024) throw fail('TOO_LARGE', 'Incident text exceeds 2 MB.', 413);
     files.push({ name: 'incident.txt', kind: 'log', content: mask(body.text) });
   }
   const alert = {
     alertId: typeof input.alertId === 'string' ? mask(input.alertId).slice(0, 128) : null,
-    title: mask(input.title ?? body.title ?? 'Imported incident').slice(0, 200),
-    observedAt: observedTime(input.observedAt ?? input.fired_at),
+    title: mask(input.title ?? body.title ?? input.name ?? 'Imported incident').slice(0, 200),
+    observedAt: observedTime(input.observedAt ?? input.fired_at ?? input.timestamp ?? input.time ?? input.startsAt),
     resourceId: mask(input.resourceId ?? input.service ?? 'unknown').slice(0, 160),
     signal: mask(input.signal ?? input.source ?? 'unknown').slice(0, 160),
-    message: mask(input.message ?? files.find(file => file.content.trim())?.content.split(/\r?\n/)[0]).slice(0, 1500),
+    message: mask(input.message ?? input.description ?? input.summary ?? files.find(file => file.content.trim())?.content.split(/\r?\n/)[0]).slice(0, 1500),
     correlationId: input.correlationId ? mask(input.correlationId).slice(0, 128) : null,
   };
   if (!alert.message || (live && (!alert.alertId || !alert.observedAt || !body.alert))) {
@@ -150,7 +168,8 @@ export function readObservations(incident, tool, query = '') {
   const alertTime = Date.parse(incident.alert.observedAt);
   const results = [];
   let matches = 0;
-  const compare = (a, b) => b.termMatches - a.termMatches || b.priority - a.priority || a.distance - b.distance;
+  const shapes = new Map();
+  const compare = (a, b) => a.repeat - b.repeat || b.termMatches - a.termMatches || b.priority - a.priority || a.distance - b.distance;
   for (const file of classified) {
     const revision = digest(file.content);
     const log = tool === 'search_logs' || /\.log$/i.test(file.name);
@@ -162,7 +181,11 @@ export function readObservations(incident, tool, query = '') {
       const distance = log && at && Number.isFinite(alertTime) ? Math.abs(Date.parse(at) - alertTime) : Infinity;
       const severity = log && /\b(?:error|fatal|critical)\b/i.test(line) ? 4 :
         log && /\bwarn(?:ing)?\b/i.test(line) ? 2 : 0;
-      results.push({ termMatches, priority: severity + (distance <= 300_000 ? 3 : 0), distance,
+      // The same line repeated hundreds of times is one signal. Keep its first two sightings ahead of the rest.
+      const shape = file.name + ':' + lower.replace(/\d+/g, '#');
+      const sightings = (shapes.get(shape) ?? 0) + 1;
+      shapes.set(shape, sightings);
+      results.push({ repeat: sightings > 2 ? 1 : 0, termMatches, priority: severity + (distance <= 300_000 ? 3 : 0), distance,
         observation: { kind: file.kind, source: file.name, locator,
           resource: incident.alert.resourceId, at, revision, excerpt: line.trim().slice(0, 420) } });
       matches++;

@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env scripts/round2-server.mjs",
     "demo:pipeline": "node --env-file-if-exists=.env scripts/round2-pipeline.mjs",
+    "demo:recorded": "node --env-file-if-exists=.env scripts/round2-recorded.mjs",
     "evaluate:round2": "node --env-file-if-exists=.env scripts/evaluate-round2.mjs",
     "test:round2": "node --test tests/round2.test.mjs",
     "test": "node --test tests/*.test.mjs",

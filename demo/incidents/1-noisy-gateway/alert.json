@@ -1,0 +1,7 @@
+{
+  "signal": "operational_alert",
+  "title": "Billing gateway returns 503",
+  "resourceId": "billing-api",
+  "observedAt": "2026-12-28T11:05:00Z",
+  "message": "billing-api returned 503 for 38% of requests over 5 minutes."
+}

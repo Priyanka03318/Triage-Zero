@@ -21,10 +21,14 @@ SonarQube Cloud is optional. If you have a token with access to the team project
 
 The workspace includes **Inbox**, **Overall report**, and **Settings**. The sidebar opens dedicated dashboards for Overview, Investigation, Evidence, Timeline & dependencies, Recommendation, and Human review, with a selector for the incident and the run. Human review includes JSON, Markdown, and trace exports.
 
-See the [Round 2 design](docs/DESIGN.md), [backend handoff](docs/ROUND-2-BACKEND.md), and [submission guide](docs/submission.md) for architecture, API, and demo instructions. Run `npm run test:round2` for the Round 2 regression checks. Run `npm run evaluate:round2 -- --check-fixtures` offline to check the twelve synthetic incidents, or `npm run evaluate:round2` with Gemini configured to measure label agreement and save packages, traces, and scores in [samples](samples/).
+To look around without a Gemini key, run `npm run demo:recorded`. It opens saved Gemini runs, each labelled **Recorded run**. For the video walkthrough, see the [demo script](docs/DEMO.md) and the ready-made files in [demo/incidents](demo/incidents/).
+
+![Overview of a recorded Gemini investigation](docs/screenshots/overview.png)
+
+See the [Round 2 design](docs/DESIGN.md), [backend handoff](docs/ROUND-2-BACKEND.md), and [submission guide](docs/submission.md) for architecture, API, and demo instructions. Run `npm run test:round2` for the Round 2 regression checks. Run `npm run evaluate:round2 -- --check-fixtures` offline to check the fifteen synthetic incidents, or `npm run evaluate:round2` with Gemini configured to measure label agreement and save packages, traces, and scores in [samples](samples/).
 
 ## Provenance and license
 
-Triage Zero was derived from the earlier MIT-licensed NightWatch project in an independent workspace with its own SonarQube Cloud configuration. The Round 2 runtime uses Omega for read-only investigations and human review. The historical NightWatch run records under [evidence/](evidence/) document the earlier Java repair demonstration.
+Triage Zero started from the team's earlier MIT-licensed NightWatch project, a Java repair demonstration. That code and its run records were removed for Round 2 and remain in the Git history. The Omega dependency and the project license carry over. The Round 2 server, agent, dashboard, and tests are new.
 
 [MIT License](LICENSE)
