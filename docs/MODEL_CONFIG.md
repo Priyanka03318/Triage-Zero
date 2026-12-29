@@ -1,15 +1,17 @@
-# Round 2 model configuration
+# Model configuration
 
-| Setting | Round 2 value |
+| Setting | Value |
 | --- | --- |
-| Provider and operation | Gemini Developer API `v1beta` `generateContent` with JSON Schema output. |
-| Model | `GEMINI_MODEL` defaults in [.env.example](../.env.example) to `gemini-3.5-flash-lite`. Copy the template and supply a project-owned `GEMINI_API_KEY`. |
-| Prompt and schemas | Prompt revision `round2-3`. The [workflow source](../src/round2/workflow.mjs) contains the instructions, phase-specific input, JSON schemas, and checks. |
-| Sampling | No explicit temperature or seed. Repeated requests can vary. The request caps output at 4,096 tokens. |
-| Run limits | Up to five minutes, 14 Gemini attempts, and 20 tool calls. A Gemini request has a 35-second deadline within the run deadline. |
-| Throttling | HTTP 429 retries the same request up to three times. The backend honors `Retry-After` when available and otherwise waits 10, 20, then 40 seconds. Each attempt counts against the run budget. Server errors and invalid output retain a separate bounded retry. |
-| Usage | Package and evaluation records include the configured model, returned model version, prompt revision, model and tool counts, duration, and available token metadata. Incomplete token totals are null. |
+| Provider | Gemini Developer API, `v1beta` `generateContent`, JSON Schema output |
+| Model | `GEMINI_MODEL`, default `gemini-3.5-flash-lite` |
+| Prompt revision | `round2-4`, in [workflow.mjs](../src/round2/workflow.mjs). One shared instruction plus one each for investigate, diagnose, and recommend. |
+| Seed | `GEMINI_SEED`, default 42. It reduces variation but does not guarantee identical output. |
+| Temperature | Model default. Google advises against lowering it for Gemini 3 models. |
+| Output limit | 8,192 tokens per response |
+| Run limits | 5 minutes, 18 Gemini calls including retries, 20 evidence reads |
+| Request limit | 35 seconds |
+| Rate limits (HTTP 429) | Up to 3 retries per step. Uses `Retry-After`, otherwise 10, 20, and 40 seconds. |
+| Server and network errors | Up to 3 retries per step, after 2, 5, and 10 seconds |
+| Invalid JSON | One repair attempt |
 
-The workflow treats evidence and prior model output as untrusted data. It masks credentials at import and at the provider boundary, validates response structure, and checks cited quotations against the stored excerpts. SonarQube Cloud is optional and supplies existing findings through a separate read-only connector.
-
-Use the project’s active limits in [Google AI Studio](https://aistudio.google.com/docs/rate-limits) when planning demo or evaluation runs. The model configuration alone does not verify the key, quota, or service availability.
+Each package records the model version, prompt revision, seed, token counts, calls, reads, and duration. `callsWithoutUsage` counts calls for which Gemini reported no tokens, such as failed requests. Token totals cover the remaining calls.

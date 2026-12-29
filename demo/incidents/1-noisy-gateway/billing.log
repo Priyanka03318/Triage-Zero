@@ -1,0 +1,682 @@
+2026-12-28 10:30:00 INFO billing-api request=7000 status=200
+2026-12-28 10:30:05 INFO billing-api request=7001 status=200
+2026-12-28 10:30:10 INFO billing-api request=7002 status=200
+2026-12-28 10:30:15 INFO billing-api request=7003 status=200
+2026-12-28 10:30:20 INFO billing-api request=7004 status=200
+2026-12-28 10:30:25 INFO billing-api request=7005 status=200
+2026-12-28 10:30:30 INFO billing-api request=7006 status=200
+2026-12-28 10:30:35 INFO billing-api request=7007 status=200
+2026-12-28 10:30:40 INFO billing-api request=7008 status=200
+2026-12-28 10:30:45 INFO billing-api request=7009 status=200
+2026-12-28 10:30:50 INFO billing-api request=7010 status=200
+2026-12-28 10:30:55 INFO billing-api request=7011 status=200
+2026-12-28 10:31:00 INFO billing-api request=7012 status=200
+2026-12-28 10:31:05 INFO billing-api request=7013 status=200
+2026-12-28 10:31:10 INFO billing-api request=7014 status=200
+2026-12-28 10:31:15 INFO billing-api request=7015 status=200
+2026-12-28 10:31:20 INFO billing-api request=7016 status=200
+2026-12-28 10:31:25 INFO billing-api request=7017 status=200
+2026-12-28 10:31:30 INFO billing-api request=7018 status=200
+2026-12-28 10:31:35 INFO billing-api request=7019 status=200
+2026-12-28 10:31:40 INFO billing-api request=7020 status=200
+2026-12-28 10:31:45 INFO billing-api request=7021 status=200
+2026-12-28 10:31:50 INFO billing-api request=7022 status=200
+2026-12-28 10:31:55 INFO billing-api request=7023 status=200
+2026-12-28 10:32:00 INFO billing-api request=7024 status=200
+2026-12-28 10:32:05 INFO billing-api request=7025 status=200
+2026-12-28 10:32:10 INFO billing-api request=7026 status=200
+2026-12-28 10:32:15 INFO billing-api request=7027 status=200
+2026-12-28 10:32:20 INFO billing-api request=7028 status=200
+2026-12-28 10:32:25 INFO billing-api request=7029 status=200
+2026-12-28 10:32:30 INFO billing-api request=7030 status=200
+2026-12-28 10:32:35 INFO billing-api request=7031 status=200
+2026-12-28 10:32:40 INFO billing-api request=7032 status=200
+2026-12-28 10:32:45 INFO billing-api request=7033 status=200
+2026-12-28 10:32:50 INFO billing-api request=7034 status=200
+2026-12-28 10:32:55 INFO billing-api request=7035 status=200
+2026-12-28 10:33:00 INFO billing-api request=7036 status=200
+2026-12-28 10:33:05 INFO billing-api request=7037 status=200
+2026-12-28 10:33:10 INFO billing-api request=7038 status=200
+2026-12-28 10:33:15 INFO billing-api request=7039 status=200
+2026-12-28 10:33:20 INFO billing-api request=7040 status=200
+2026-12-28 10:33:25 INFO billing-api request=7041 status=200
+2026-12-28 10:33:30 INFO billing-api request=7042 status=200
+2026-12-28 10:33:35 INFO billing-api request=7043 status=200
+2026-12-28 10:33:40 INFO billing-api request=7044 status=200
+2026-12-28 10:33:45 INFO billing-api request=7045 status=200
+2026-12-28 10:33:50 INFO billing-api request=7046 status=200
+2026-12-28 10:33:55 INFO billing-api request=7047 status=200
+2026-12-28 10:34:00 INFO billing-api request=7048 status=200
+2026-12-28 10:34:05 INFO billing-api request=7049 status=200
+2026-12-28 10:34:10 INFO billing-api request=7050 status=200
+2026-12-28 10:34:15 INFO billing-api request=7051 status=200
+2026-12-28 10:34:20 INFO billing-api request=7052 status=200
+2026-12-28 10:34:25 INFO billing-api request=7053 status=200
+2026-12-28 10:34:30 INFO billing-api request=7054 status=200
+2026-12-28 10:34:35 INFO billing-api request=7055 status=200
+2026-12-28 10:34:40 INFO billing-api request=7056 status=200
+2026-12-28 10:34:45 INFO billing-api request=7057 status=200
+2026-12-28 10:34:50 INFO billing-api request=7058 status=200
+2026-12-28 10:34:55 INFO billing-api request=7059 status=200
+2026-12-28 10:35:00 INFO billing-api request=7060 status=200
+2026-12-28 10:35:05 INFO billing-api request=7061 status=200
+2026-12-28 10:35:10 INFO billing-api request=7062 status=200
+2026-12-28 10:35:15 INFO billing-api request=7063 status=200
+2026-12-28 10:35:20 INFO billing-api request=7064 status=200
+2026-12-28 10:35:25 INFO billing-api request=7065 status=200
+2026-12-28 10:35:30 INFO billing-api request=7066 status=200
+2026-12-28 10:35:35 INFO billing-api request=7067 status=200
+2026-12-28 10:35:40 INFO billing-api request=7068 status=200
+2026-12-28 10:35:45 INFO billing-api request=7069 status=200
+2026-12-28 10:35:50 INFO billing-api request=7070 status=200
+2026-12-28 10:35:55 INFO billing-api request=7071 status=200
+2026-12-28 10:36:00 INFO billing-api request=7072 status=200
+2026-12-28 10:36:05 INFO billing-api request=7073 status=200
+2026-12-28 10:36:10 INFO billing-api request=7074 status=200
+2026-12-28 10:36:15 INFO billing-api request=7075 status=200
+2026-12-28 10:36:20 INFO billing-api request=7076 status=200
+2026-12-28 10:36:25 INFO billing-api request=7077 status=200
+2026-12-28 10:36:30 INFO billing-api request=7078 status=200
+2026-12-28 10:36:35 INFO billing-api request=7079 status=200
+2026-12-28 10:36:40 INFO billing-api request=7080 status=200
+2026-12-28 10:36:45 INFO billing-api request=7081 status=200
+2026-12-28 10:36:50 INFO billing-api request=7082 status=200
+2026-12-28 10:36:55 INFO billing-api request=7083 status=200
+2026-12-28 10:37:00 INFO billing-api request=7084 status=200
+2026-12-28 10:37:05 INFO billing-api request=7085 status=200
+2026-12-28 10:37:10 INFO billing-api request=7086 status=200
+2026-12-28 10:37:15 INFO billing-api request=7087 status=200
+2026-12-28 10:37:20 INFO billing-api request=7088 status=200
+2026-12-28 10:37:25 INFO billing-api request=7089 status=200
+2026-12-28 10:37:30 INFO billing-api request=7090 status=200
+2026-12-28 10:37:35 INFO billing-api request=7091 status=200
+2026-12-28 10:37:40 INFO billing-api request=7092 status=200
+2026-12-28 10:37:45 INFO billing-api request=7093 status=200
+2026-12-28 10:37:50 INFO billing-api request=7094 status=200
+2026-12-28 10:37:55 INFO billing-api request=7095 status=200
+2026-12-28 10:38:00 INFO billing-api request=7096 status=200
+2026-12-28 10:38:05 INFO billing-api request=7097 status=200
+2026-12-28 10:38:10 INFO billing-api request=7098 status=200
+2026-12-28 10:38:15 INFO billing-api request=7099 status=200
+2026-12-28 10:38:20 INFO billing-api request=7100 status=200
+2026-12-28 10:38:25 INFO billing-api request=7101 status=200
+2026-12-28 10:38:30 INFO billing-api request=7102 status=200
+2026-12-28 10:38:35 INFO billing-api request=7103 status=200
+2026-12-28 10:38:40 INFO billing-api request=7104 status=200
+2026-12-28 10:38:45 INFO billing-api request=7105 status=200
+2026-12-28 10:38:50 INFO billing-api request=7106 status=200
+2026-12-28 10:38:55 INFO billing-api request=7107 status=200
+2026-12-28 10:39:00 INFO billing-api request=7108 status=200
+2026-12-28 10:39:05 INFO billing-api request=7109 status=200
+2026-12-28 10:39:10 INFO billing-api request=7110 status=200
+2026-12-28 10:39:15 INFO billing-api request=7111 status=200
+2026-12-28 10:39:20 INFO billing-api request=7112 status=200
+2026-12-28 10:39:25 INFO billing-api request=7113 status=200
+2026-12-28 10:39:30 INFO billing-api request=7114 status=200
+2026-12-28 10:39:35 INFO billing-api request=7115 status=200
+2026-12-28 10:39:40 INFO billing-api request=7116 status=200
+2026-12-28 10:39:45 INFO billing-api request=7117 status=200
+2026-12-28 10:39:50 INFO billing-api request=7118 status=200
+2026-12-28 10:39:55 INFO billing-api request=7119 status=200
+2026-12-28 10:40:00 INFO billing-api request=7120 status=200
+2026-12-28 10:40:05 INFO billing-api request=7121 status=200
+2026-12-28 10:40:10 INFO billing-api request=7122 status=200
+2026-12-28 10:40:15 INFO billing-api request=7123 status=200
+2026-12-28 10:40:20 INFO billing-api request=7124 status=200
+2026-12-28 10:40:25 INFO billing-api request=7125 status=200
+2026-12-28 10:40:30 INFO billing-api request=7126 status=200
+2026-12-28 10:40:35 INFO billing-api request=7127 status=200
+2026-12-28 10:40:40 INFO billing-api request=7128 status=200
+2026-12-28 10:40:45 INFO billing-api request=7129 status=200
+2026-12-28 10:40:50 INFO billing-api request=7130 status=200
+2026-12-28 10:40:55 INFO billing-api request=7131 status=200
+2026-12-28 10:41:00 INFO billing-api request=7132 status=200
+2026-12-28 10:41:05 INFO billing-api request=7133 status=200
+2026-12-28 10:41:10 INFO billing-api request=7134 status=200
+2026-12-28 10:41:15 INFO billing-api request=7135 status=200
+2026-12-28 10:41:20 INFO billing-api request=7136 status=200
+2026-12-28 10:41:25 INFO billing-api request=7137 status=200
+2026-12-28 10:41:30 INFO billing-api request=7138 status=200
+2026-12-28 10:41:35 INFO billing-api request=7139 status=200
+2026-12-28 10:41:40 INFO billing-api request=7140 status=200
+2026-12-28 10:41:45 INFO billing-api request=7141 status=200
+2026-12-28 10:41:50 INFO billing-api request=7142 status=200
+2026-12-28 10:41:55 INFO billing-api request=7143 status=200
+2026-12-28 10:42:00 INFO billing-api request=7144 status=200
+2026-12-28 10:42:05 INFO billing-api request=7145 status=200
+2026-12-28 10:42:10 INFO billing-api request=7146 status=200
+2026-12-28 10:42:15 INFO billing-api request=7147 status=200
+2026-12-28 10:42:20 INFO billing-api request=7148 status=200
+2026-12-28 10:42:25 INFO billing-api request=7149 status=200
+2026-12-28 10:42:30 INFO billing-api request=7150 status=200
+2026-12-28 10:42:35 INFO billing-api request=7151 status=200
+2026-12-28 10:42:40 INFO billing-api request=7152 status=200
+2026-12-28 10:42:45 INFO billing-api request=7153 status=200
+2026-12-28 10:42:50 INFO billing-api request=7154 status=200
+2026-12-28 10:42:55 INFO billing-api request=7155 status=200
+2026-12-28 10:43:00 INFO billing-api request=7156 status=200
+2026-12-28 10:43:05 INFO billing-api request=7157 status=200
+2026-12-28 10:43:10 INFO billing-api request=7158 status=200
+2026-12-28 10:43:15 INFO billing-api request=7159 status=200
+2026-12-28 10:43:20 INFO billing-api request=7160 status=200
+2026-12-28 10:43:25 INFO billing-api request=7161 status=200
+2026-12-28 10:43:30 INFO billing-api request=7162 status=200
+2026-12-28 10:43:35 INFO billing-api request=7163 status=200
+2026-12-28 10:43:40 INFO billing-api request=7164 status=200
+2026-12-28 10:43:45 INFO billing-api request=7165 status=200
+2026-12-28 10:43:50 INFO billing-api request=7166 status=200
+2026-12-28 10:43:55 INFO billing-api request=7167 status=200
+2026-12-28 10:44:00 INFO billing-api request=7168 status=200
+2026-12-28 10:44:05 INFO billing-api request=7169 status=200
+2026-12-28 10:44:10 INFO billing-api request=7170 status=200
+2026-12-28 10:44:15 INFO billing-api request=7171 status=200
+2026-12-28 10:44:20 INFO billing-api request=7172 status=200
+2026-12-28 10:44:25 INFO billing-api request=7173 status=200
+2026-12-28 10:44:30 INFO billing-api request=7174 status=200
+2026-12-28 10:44:35 INFO billing-api request=7175 status=200
+2026-12-28 10:44:40 INFO billing-api request=7176 status=200
+2026-12-28 10:44:45 INFO billing-api request=7177 status=200
+2026-12-28 10:44:50 INFO billing-api request=7178 status=200
+2026-12-28 10:44:55 INFO billing-api request=7179 status=200
+2026-12-28 10:45:00 INFO billing-api request=7180 status=200
+2026-12-28 10:45:05 INFO billing-api request=7181 status=200
+2026-12-28 10:45:10 INFO billing-api request=7182 status=200
+2026-12-28 10:45:15 INFO billing-api request=7183 status=200
+2026-12-28 10:45:20 INFO billing-api request=7184 status=200
+2026-12-28 10:45:25 INFO billing-api request=7185 status=200
+2026-12-28 10:45:30 INFO billing-api request=7186 status=200
+2026-12-28 10:45:35 INFO billing-api request=7187 status=200
+2026-12-28 10:45:40 INFO billing-api request=7188 status=200
+2026-12-28 10:45:45 INFO billing-api request=7189 status=200
+2026-12-28 10:45:50 INFO billing-api request=7190 status=200
+2026-12-28 10:45:55 INFO billing-api request=7191 status=200
+2026-12-28 10:46:00 INFO billing-api request=7192 status=200
+2026-12-28 10:46:05 INFO billing-api request=7193 status=200
+2026-12-28 10:46:10 INFO billing-api request=7194 status=200
+2026-12-28 10:46:15 INFO billing-api request=7195 status=200
+2026-12-28 10:46:20 INFO billing-api request=7196 status=200
+2026-12-28 10:46:25 INFO billing-api request=7197 status=200
+2026-12-28 10:46:30 INFO billing-api request=7198 status=200
+2026-12-28 10:46:35 INFO billing-api request=7199 status=200
+2026-12-28 10:46:40 INFO billing-api request=7200 status=200
+2026-12-28 10:46:45 INFO billing-api request=7201 status=200
+2026-12-28 10:46:50 INFO billing-api request=7202 status=200
+2026-12-28 10:46:55 INFO billing-api request=7203 status=200
+2026-12-28 10:47:00 INFO billing-api request=7204 status=200
+2026-12-28 10:47:05 INFO billing-api request=7205 status=200
+2026-12-28 10:47:10 INFO billing-api request=7206 status=200
+2026-12-28 10:47:15 INFO billing-api request=7207 status=200
+2026-12-28 10:47:20 INFO billing-api request=7208 status=200
+2026-12-28 10:47:25 INFO billing-api request=7209 status=200
+2026-12-28 10:47:30 INFO billing-api request=7210 status=200
+2026-12-28 10:47:35 INFO billing-api request=7211 status=200
+2026-12-28 10:47:40 INFO billing-api request=7212 status=200
+2026-12-28 10:47:45 INFO billing-api request=7213 status=200
+2026-12-28 10:47:50 INFO billing-api request=7214 status=200
+2026-12-28 10:47:55 INFO billing-api request=7215 status=200
+2026-12-28 10:48:00 INFO billing-api request=7216 status=200
+2026-12-28 10:48:05 INFO billing-api request=7217 status=200
+2026-12-28 10:48:10 INFO billing-api request=7218 status=200
+2026-12-28 10:48:15 INFO billing-api request=7219 status=200
+2026-12-28 10:48:20 INFO billing-api request=7220 status=200
+2026-12-28 10:48:25 INFO billing-api request=7221 status=200
+2026-12-28 10:48:30 INFO billing-api request=7222 status=200
+2026-12-28 10:48:35 INFO billing-api request=7223 status=200
+2026-12-28 10:48:40 INFO billing-api request=7224 status=200
+2026-12-28 10:48:45 INFO billing-api request=7225 status=200
+2026-12-28 10:48:50 INFO billing-api request=7226 status=200
+2026-12-28 10:48:55 INFO billing-api request=7227 status=200
+2026-12-28 10:49:00 INFO billing-api request=7228 status=200
+2026-12-28 10:49:05 INFO billing-api request=7229 status=200
+2026-12-28 10:49:10 INFO billing-api request=7230 status=200
+2026-12-28 10:49:15 INFO billing-api request=7231 status=200
+2026-12-28 10:49:20 INFO billing-api request=7232 status=200
+2026-12-28 10:49:25 INFO billing-api request=7233 status=200
+2026-12-28 10:49:30 INFO billing-api request=7234 status=200
+2026-12-28 10:49:35 INFO billing-api request=7235 status=200
+2026-12-28 10:49:40 INFO billing-api request=7236 status=200
+2026-12-28 10:49:45 INFO billing-api request=7237 status=200
+2026-12-28 10:49:50 INFO billing-api request=7238 status=200
+2026-12-28 10:49:55 INFO billing-api request=7239 status=200
+2026-12-28 10:50:00 INFO billing-api request=7240 status=200
+2026-12-28 10:50:05 INFO billing-api request=7241 status=200
+2026-12-28 10:50:10 INFO billing-api request=7242 status=200
+2026-12-28 10:50:15 INFO billing-api request=7243 status=200
+2026-12-28 10:50:20 INFO billing-api request=7244 status=200
+2026-12-28 10:50:25 INFO billing-api request=7245 status=200
+2026-12-28 10:50:30 INFO billing-api request=7246 status=200
+2026-12-28 10:50:35 INFO billing-api request=7247 status=200
+2026-12-28 10:50:40 INFO billing-api request=7248 status=200
+2026-12-28 10:50:45 INFO billing-api request=7249 status=200
+2026-12-28 10:50:50 INFO billing-api request=7250 status=200
+2026-12-28 10:50:55 INFO billing-api request=7251 status=200
+2026-12-28 10:51:00 INFO billing-api request=7252 status=200
+2026-12-28 10:51:05 INFO billing-api request=7253 status=200
+2026-12-28 10:51:10 INFO billing-api request=7254 status=200
+2026-12-28 10:51:15 INFO billing-api request=7255 status=200
+2026-12-28 10:51:20 INFO billing-api request=7256 status=200
+2026-12-28 10:51:25 INFO billing-api request=7257 status=200
+2026-12-28 10:51:30 INFO billing-api request=7258 status=200
+2026-12-28 10:51:35 INFO billing-api request=7259 status=200
+2026-12-28 10:51:40 INFO billing-api request=7260 status=200
+2026-12-28 10:51:45 INFO billing-api request=7261 status=200
+2026-12-28 10:51:50 INFO billing-api request=7262 status=200
+2026-12-28 10:51:55 INFO billing-api request=7263 status=200
+2026-12-28 10:52:00 INFO billing-api request=7264 status=200
+2026-12-28 10:52:05 INFO billing-api request=7265 status=200
+2026-12-28 10:52:10 INFO billing-api request=7266 status=200
+2026-12-28 10:52:15 INFO billing-api request=7267 status=200
+2026-12-28 10:52:20 INFO billing-api request=7268 status=200
+2026-12-28 10:52:25 INFO billing-api request=7269 status=200
+2026-12-28 10:52:30 INFO billing-api request=7270 status=200
+2026-12-28 10:52:35 INFO billing-api request=7271 status=200
+2026-12-28 10:52:40 INFO billing-api request=7272 status=200
+2026-12-28 10:52:45 INFO billing-api request=7273 status=200
+2026-12-28 10:52:50 INFO billing-api request=7274 status=200
+2026-12-28 10:52:55 INFO billing-api request=7275 status=200
+2026-12-28 10:53:00 INFO billing-api request=7276 status=200
+2026-12-28 10:53:05 INFO billing-api request=7277 status=200
+2026-12-28 10:53:10 INFO billing-api request=7278 status=200
+2026-12-28 10:53:15 INFO billing-api request=7279 status=200
+2026-12-28 10:53:20 INFO billing-api request=7280 status=200
+2026-12-28 10:53:25 INFO billing-api request=7281 status=200
+2026-12-28 10:53:30 INFO billing-api request=7282 status=200
+2026-12-28 10:53:35 INFO billing-api request=7283 status=200
+2026-12-28 10:53:40 INFO billing-api request=7284 status=200
+2026-12-28 10:53:45 INFO billing-api request=7285 status=200
+2026-12-28 10:53:50 INFO billing-api request=7286 status=200
+2026-12-28 10:53:55 INFO billing-api request=7287 status=200
+2026-12-28 10:54:00 INFO billing-api request=7288 status=200
+2026-12-28 10:54:05 INFO billing-api request=7289 status=200
+2026-12-28 10:54:10 INFO billing-api request=7290 status=200
+2026-12-28 10:54:15 INFO billing-api request=7291 status=200
+2026-12-28 10:54:20 INFO billing-api request=7292 status=200
+2026-12-28 10:54:25 INFO billing-api request=7293 status=200
+2026-12-28 10:54:30 INFO billing-api request=7294 status=200
+2026-12-28 10:54:35 INFO billing-api request=7295 status=200
+2026-12-28 10:54:40 INFO billing-api request=7296 status=200
+2026-12-28 10:54:45 INFO billing-api request=7297 status=200
+2026-12-28 10:54:50 INFO billing-api request=7298 status=200
+2026-12-28 10:54:55 INFO billing-api request=7299 status=200
+2026-12-28 10:55:00 INFO billing-api request=7300 status=200
+2026-12-28 10:55:05 INFO billing-api request=7301 status=200
+2026-12-28 10:55:10 INFO billing-api request=7302 status=200
+2026-12-28 10:55:12 WARN billing-api waiting for a database connection active=5 max=5 queued=61
+2026-12-28 10:55:15 INFO billing-api request=7303 status=200
+2026-12-28 10:55:20 INFO billing-api request=7304 status=200
+2026-12-28 10:55:21 ERROR billing-api could not get a database connection within 3s
+2026-12-28 10:55:25 INFO billing-api request=7305 status=200
+2026-12-28 10:55:30 INFO billing-api request=7306 status=200
+2026-12-28 10:55:30 ERROR gateway upstream billing-api 503 request=9000
+2026-12-28 10:55:32 ERROR gateway upstream billing-api 503 request=9001
+2026-12-28 10:55:34 ERROR gateway upstream billing-api 503 request=9002
+2026-12-28 10:55:35 INFO billing-api request=7307 status=200
+2026-12-28 10:55:36 ERROR gateway upstream billing-api 503 request=9003
+2026-12-28 10:55:38 ERROR gateway upstream billing-api 503 request=9004
+2026-12-28 10:55:40 INFO billing-api request=7308 status=200
+2026-12-28 10:55:40 ERROR gateway upstream billing-api 503 request=9005
+2026-12-28 10:55:42 ERROR gateway upstream billing-api 503 request=9006
+2026-12-28 10:55:44 ERROR gateway upstream billing-api 503 request=9007
+2026-12-28 10:55:45 INFO billing-api request=7309 status=200
+2026-12-28 10:55:46 ERROR gateway upstream billing-api 503 request=9008
+2026-12-28 10:55:48 ERROR gateway upstream billing-api 503 request=9009
+2026-12-28 10:55:50 INFO billing-api request=7310 status=200
+2026-12-28 10:55:50 ERROR gateway upstream billing-api 503 request=9010
+2026-12-28 10:55:52 ERROR gateway upstream billing-api 503 request=9011
+2026-12-28 10:55:54 ERROR gateway upstream billing-api 503 request=9012
+2026-12-28 10:55:55 INFO billing-api request=7311 status=200
+2026-12-28 10:55:56 ERROR gateway upstream billing-api 503 request=9013
+2026-12-28 10:55:58 ERROR gateway upstream billing-api 503 request=9014
+2026-12-28 10:56:00 INFO billing-api request=7312 status=200
+2026-12-28 10:56:00 ERROR gateway upstream billing-api 503 request=9015
+2026-12-28 10:56:02 ERROR gateway upstream billing-api 503 request=9016
+2026-12-28 10:56:04 ERROR gateway upstream billing-api 503 request=9017
+2026-12-28 10:56:05 INFO billing-api request=7313 status=200
+2026-12-28 10:56:06 ERROR gateway upstream billing-api 503 request=9018
+2026-12-28 10:56:08 ERROR gateway upstream billing-api 503 request=9019
+2026-12-28 10:56:10 INFO billing-api request=7314 status=200
+2026-12-28 10:56:10 ERROR gateway upstream billing-api 503 request=9020
+2026-12-28 10:56:12 ERROR gateway upstream billing-api 503 request=9021
+2026-12-28 10:56:14 ERROR gateway upstream billing-api 503 request=9022
+2026-12-28 10:56:15 INFO billing-api request=7315 status=200
+2026-12-28 10:56:16 ERROR gateway upstream billing-api 503 request=9023
+2026-12-28 10:56:18 ERROR gateway upstream billing-api 503 request=9024
+2026-12-28 10:56:20 INFO billing-api request=7316 status=200
+2026-12-28 10:56:20 ERROR gateway upstream billing-api 503 request=9025
+2026-12-28 10:56:22 ERROR gateway upstream billing-api 503 request=9026
+2026-12-28 10:56:24 ERROR gateway upstream billing-api 503 request=9027
+2026-12-28 10:56:25 INFO billing-api request=7317 status=200
+2026-12-28 10:56:26 ERROR gateway upstream billing-api 503 request=9028
+2026-12-28 10:56:28 ERROR gateway upstream billing-api 503 request=9029
+2026-12-28 10:56:30 INFO billing-api request=7318 status=200
+2026-12-28 10:56:30 ERROR gateway upstream billing-api 503 request=9030
+2026-12-28 10:56:32 ERROR gateway upstream billing-api 503 request=9031
+2026-12-28 10:56:34 ERROR gateway upstream billing-api 503 request=9032
+2026-12-28 10:56:35 INFO billing-api request=7319 status=200
+2026-12-28 10:56:36 ERROR gateway upstream billing-api 503 request=9033
+2026-12-28 10:56:38 ERROR gateway upstream billing-api 503 request=9034
+2026-12-28 10:56:40 INFO billing-api request=7320 status=200
+2026-12-28 10:56:40 ERROR gateway upstream billing-api 503 request=9035
+2026-12-28 10:56:42 ERROR gateway upstream billing-api 503 request=9036
+2026-12-28 10:56:44 ERROR gateway upstream billing-api 503 request=9037
+2026-12-28 10:56:45 INFO billing-api request=7321 status=200
+2026-12-28 10:56:46 ERROR gateway upstream billing-api 503 request=9038
+2026-12-28 10:56:48 ERROR gateway upstream billing-api 503 request=9039
+2026-12-28 10:56:50 INFO billing-api request=7322 status=200
+2026-12-28 10:56:50 ERROR gateway upstream billing-api 503 request=9040
+2026-12-28 10:56:52 ERROR gateway upstream billing-api 503 request=9041
+2026-12-28 10:56:54 ERROR gateway upstream billing-api 503 request=9042
+2026-12-28 10:56:55 INFO billing-api request=7323 status=200
+2026-12-28 10:56:56 ERROR gateway upstream billing-api 503 request=9043
+2026-12-28 10:56:58 ERROR gateway upstream billing-api 503 request=9044
+2026-12-28 10:57:00 INFO billing-api request=7324 status=200
+2026-12-28 10:57:00 ERROR gateway upstream billing-api 503 request=9045
+2026-12-28 10:57:02 ERROR gateway upstream billing-api 503 request=9046
+2026-12-28 10:57:04 ERROR gateway upstream billing-api 503 request=9047
+2026-12-28 10:57:05 INFO billing-api request=7325 status=200
+2026-12-28 10:57:06 ERROR gateway upstream billing-api 503 request=9048
+2026-12-28 10:57:08 ERROR gateway upstream billing-api 503 request=9049
+2026-12-28 10:57:10 INFO billing-api request=7326 status=200
+2026-12-28 10:57:10 ERROR gateway upstream billing-api 503 request=9050
+2026-12-28 10:57:12 ERROR gateway upstream billing-api 503 request=9051
+2026-12-28 10:57:14 ERROR gateway upstream billing-api 503 request=9052
+2026-12-28 10:57:15 INFO billing-api request=7327 status=200
+2026-12-28 10:57:16 ERROR gateway upstream billing-api 503 request=9053
+2026-12-28 10:57:18 ERROR gateway upstream billing-api 503 request=9054
+2026-12-28 10:57:20 INFO billing-api request=7328 status=200
+2026-12-28 10:57:20 ERROR gateway upstream billing-api 503 request=9055
+2026-12-28 10:57:22 ERROR gateway upstream billing-api 503 request=9056
+2026-12-28 10:57:24 ERROR gateway upstream billing-api 503 request=9057
+2026-12-28 10:57:25 INFO billing-api request=7329 status=200
+2026-12-28 10:57:26 ERROR gateway upstream billing-api 503 request=9058
+2026-12-28 10:57:28 ERROR gateway upstream billing-api 503 request=9059
+2026-12-28 10:57:30 INFO billing-api request=7330 status=200
+2026-12-28 10:57:30 ERROR gateway upstream billing-api 503 request=9060
+2026-12-28 10:57:32 ERROR gateway upstream billing-api 503 request=9061
+2026-12-28 10:57:34 ERROR gateway upstream billing-api 503 request=9062
+2026-12-28 10:57:35 INFO billing-api request=7331 status=200
+2026-12-28 10:57:36 ERROR gateway upstream billing-api 503 request=9063
+2026-12-28 10:57:38 ERROR gateway upstream billing-api 503 request=9064
+2026-12-28 10:57:40 INFO billing-api request=7332 status=200
+2026-12-28 10:57:40 ERROR gateway upstream billing-api 503 request=9065
+2026-12-28 10:57:42 ERROR gateway upstream billing-api 503 request=9066
+2026-12-28 10:57:44 ERROR gateway upstream billing-api 503 request=9067
+2026-12-28 10:57:45 INFO billing-api request=7333 status=200
+2026-12-28 10:57:46 ERROR gateway upstream billing-api 503 request=9068
+2026-12-28 10:57:48 ERROR gateway upstream billing-api 503 request=9069
+2026-12-28 10:57:50 INFO billing-api request=7334 status=200
+2026-12-28 10:57:50 ERROR gateway upstream billing-api 503 request=9070
+2026-12-28 10:57:52 ERROR gateway upstream billing-api 503 request=9071
+2026-12-28 10:57:54 ERROR gateway upstream billing-api 503 request=9072
+2026-12-28 10:57:55 INFO billing-api request=7335 status=200
+2026-12-28 10:57:56 ERROR gateway upstream billing-api 503 request=9073
+2026-12-28 10:57:58 ERROR gateway upstream billing-api 503 request=9074
+2026-12-28 10:58:00 INFO billing-api request=7336 status=200
+2026-12-28 10:58:00 ERROR gateway upstream billing-api 503 request=9075
+2026-12-28 10:58:02 ERROR gateway upstream billing-api 503 request=9076
+2026-12-28 10:58:04 ERROR gateway upstream billing-api 503 request=9077
+2026-12-28 10:58:05 INFO billing-api request=7337 status=200
+2026-12-28 10:58:06 ERROR gateway upstream billing-api 503 request=9078
+2026-12-28 10:58:08 ERROR gateway upstream billing-api 503 request=9079
+2026-12-28 10:58:10 INFO billing-api request=7338 status=200
+2026-12-28 10:58:10 ERROR gateway upstream billing-api 503 request=9080
+2026-12-28 10:58:12 ERROR gateway upstream billing-api 503 request=9081
+2026-12-28 10:58:14 ERROR gateway upstream billing-api 503 request=9082
+2026-12-28 10:58:15 INFO billing-api request=7339 status=200
+2026-12-28 10:58:16 ERROR gateway upstream billing-api 503 request=9083
+2026-12-28 10:58:18 ERROR gateway upstream billing-api 503 request=9084
+2026-12-28 10:58:20 INFO billing-api request=7340 status=200
+2026-12-28 10:58:20 ERROR gateway upstream billing-api 503 request=9085
+2026-12-28 10:58:22 ERROR gateway upstream billing-api 503 request=9086
+2026-12-28 10:58:24 ERROR gateway upstream billing-api 503 request=9087
+2026-12-28 10:58:25 INFO billing-api request=7341 status=200
+2026-12-28 10:58:26 ERROR gateway upstream billing-api 503 request=9088
+2026-12-28 10:58:28 ERROR gateway upstream billing-api 503 request=9089
+2026-12-28 10:58:30 INFO billing-api request=7342 status=200
+2026-12-28 10:58:30 ERROR gateway upstream billing-api 503 request=9090
+2026-12-28 10:58:32 ERROR gateway upstream billing-api 503 request=9091
+2026-12-28 10:58:34 ERROR gateway upstream billing-api 503 request=9092
+2026-12-28 10:58:35 INFO billing-api request=7343 status=200
+2026-12-28 10:58:36 ERROR gateway upstream billing-api 503 request=9093
+2026-12-28 10:58:38 ERROR gateway upstream billing-api 503 request=9094
+2026-12-28 10:58:40 INFO billing-api request=7344 status=200
+2026-12-28 10:58:40 ERROR gateway upstream billing-api 503 request=9095
+2026-12-28 10:58:42 ERROR gateway upstream billing-api 503 request=9096
+2026-12-28 10:58:44 ERROR gateway upstream billing-api 503 request=9097
+2026-12-28 10:58:45 INFO billing-api request=7345 status=200
+2026-12-28 10:58:46 ERROR gateway upstream billing-api 503 request=9098
+2026-12-28 10:58:48 ERROR gateway upstream billing-api 503 request=9099
+2026-12-28 10:58:50 INFO billing-api request=7346 status=200
+2026-12-28 10:58:50 ERROR gateway upstream billing-api 503 request=9100
+2026-12-28 10:58:52 ERROR gateway upstream billing-api 503 request=9101
+2026-12-28 10:58:54 ERROR gateway upstream billing-api 503 request=9102
+2026-12-28 10:58:55 INFO billing-api request=7347 status=200
+2026-12-28 10:58:56 ERROR gateway upstream billing-api 503 request=9103
+2026-12-28 10:58:58 ERROR gateway upstream billing-api 503 request=9104
+2026-12-28 10:59:00 INFO billing-api request=7348 status=200
+2026-12-28 10:59:00 ERROR gateway upstream billing-api 503 request=9105
+2026-12-28 10:59:02 ERROR gateway upstream billing-api 503 request=9106
+2026-12-28 10:59:04 ERROR gateway upstream billing-api 503 request=9107
+2026-12-28 10:59:05 INFO billing-api request=7349 status=200
+2026-12-28 10:59:06 ERROR gateway upstream billing-api 503 request=9108
+2026-12-28 10:59:08 ERROR gateway upstream billing-api 503 request=9109
+2026-12-28 10:59:10 INFO billing-api request=7350 status=200
+2026-12-28 10:59:10 ERROR gateway upstream billing-api 503 request=9110
+2026-12-28 10:59:12 ERROR gateway upstream billing-api 503 request=9111
+2026-12-28 10:59:14 ERROR gateway upstream billing-api 503 request=9112
+2026-12-28 10:59:15 INFO billing-api request=7351 status=200
+2026-12-28 10:59:16 ERROR gateway upstream billing-api 503 request=9113
+2026-12-28 10:59:18 ERROR gateway upstream billing-api 503 request=9114
+2026-12-28 10:59:20 INFO billing-api request=7352 status=200
+2026-12-28 10:59:20 ERROR gateway upstream billing-api 503 request=9115
+2026-12-28 10:59:22 ERROR gateway upstream billing-api 503 request=9116
+2026-12-28 10:59:24 ERROR gateway upstream billing-api 503 request=9117
+2026-12-28 10:59:25 INFO billing-api request=7353 status=200
+2026-12-28 10:59:26 ERROR gateway upstream billing-api 503 request=9118
+2026-12-28 10:59:28 ERROR gateway upstream billing-api 503 request=9119
+2026-12-28 10:59:30 INFO billing-api request=7354 status=200
+2026-12-28 10:59:30 ERROR gateway upstream billing-api 503 request=9120
+2026-12-28 10:59:32 ERROR gateway upstream billing-api 503 request=9121
+2026-12-28 10:59:34 ERROR gateway upstream billing-api 503 request=9122
+2026-12-28 10:59:35 INFO billing-api request=7355 status=200
+2026-12-28 10:59:36 ERROR gateway upstream billing-api 503 request=9123
+2026-12-28 10:59:38 ERROR gateway upstream billing-api 503 request=9124
+2026-12-28 10:59:40 INFO billing-api request=7356 status=200
+2026-12-28 10:59:40 ERROR gateway upstream billing-api 503 request=9125
+2026-12-28 10:59:42 ERROR gateway upstream billing-api 503 request=9126
+2026-12-28 10:59:44 ERROR gateway upstream billing-api 503 request=9127
+2026-12-28 10:59:45 INFO billing-api request=7357 status=200
+2026-12-28 10:59:46 ERROR gateway upstream billing-api 503 request=9128
+2026-12-28 10:59:48 ERROR gateway upstream billing-api 503 request=9129
+2026-12-28 10:59:50 INFO billing-api request=7358 status=200
+2026-12-28 10:59:50 ERROR gateway upstream billing-api 503 request=9130
+2026-12-28 10:59:52 ERROR gateway upstream billing-api 503 request=9131
+2026-12-28 10:59:54 ERROR gateway upstream billing-api 503 request=9132
+2026-12-28 10:59:55 INFO billing-api request=7359 status=200
+2026-12-28 10:59:56 ERROR gateway upstream billing-api 503 request=9133
+2026-12-28 10:59:58 ERROR gateway upstream billing-api 503 request=9134
+2026-12-28 11:00:00 INFO billing-api request=7360 status=200
+2026-12-28 11:00:00 ERROR gateway upstream billing-api 503 request=9135
+2026-12-28 11:00:02 ERROR gateway upstream billing-api 503 request=9136
+2026-12-28 11:00:04 ERROR gateway upstream billing-api 503 request=9137
+2026-12-28 11:00:05 INFO billing-api request=7361 status=200
+2026-12-28 11:00:06 ERROR gateway upstream billing-api 503 request=9138
+2026-12-28 11:00:08 ERROR gateway upstream billing-api 503 request=9139
+2026-12-28 11:00:10 INFO billing-api request=7362 status=200
+2026-12-28 11:00:10 ERROR gateway upstream billing-api 503 request=9140
+2026-12-28 11:00:12 ERROR gateway upstream billing-api 503 request=9141
+2026-12-28 11:00:14 ERROR gateway upstream billing-api 503 request=9142
+2026-12-28 11:00:15 INFO billing-api request=7363 status=200
+2026-12-28 11:00:16 ERROR gateway upstream billing-api 503 request=9143
+2026-12-28 11:00:18 ERROR gateway upstream billing-api 503 request=9144
+2026-12-28 11:00:20 INFO billing-api request=7364 status=200
+2026-12-28 11:00:20 ERROR gateway upstream billing-api 503 request=9145
+2026-12-28 11:00:22 ERROR gateway upstream billing-api 503 request=9146
+2026-12-28 11:00:24 ERROR gateway upstream billing-api 503 request=9147
+2026-12-28 11:00:25 INFO billing-api request=7365 status=200
+2026-12-28 11:00:26 ERROR gateway upstream billing-api 503 request=9148
+2026-12-28 11:00:28 ERROR gateway upstream billing-api 503 request=9149
+2026-12-28 11:00:30 INFO billing-api request=7366 status=200
+2026-12-28 11:00:30 ERROR gateway upstream billing-api 503 request=9150
+2026-12-28 11:00:32 ERROR gateway upstream billing-api 503 request=9151
+2026-12-28 11:00:34 ERROR gateway upstream billing-api 503 request=9152
+2026-12-28 11:00:35 INFO billing-api request=7367 status=200
+2026-12-28 11:00:36 ERROR gateway upstream billing-api 503 request=9153
+2026-12-28 11:00:38 ERROR gateway upstream billing-api 503 request=9154
+2026-12-28 11:00:40 INFO billing-api request=7368 status=200
+2026-12-28 11:00:40 ERROR gateway upstream billing-api 503 request=9155
+2026-12-28 11:00:42 ERROR gateway upstream billing-api 503 request=9156
+2026-12-28 11:00:44 ERROR gateway upstream billing-api 503 request=9157
+2026-12-28 11:00:45 INFO billing-api request=7369 status=200
+2026-12-28 11:00:46 ERROR gateway upstream billing-api 503 request=9158
+2026-12-28 11:00:48 ERROR gateway upstream billing-api 503 request=9159
+2026-12-28 11:00:50 INFO billing-api request=7370 status=200
+2026-12-28 11:00:50 ERROR gateway upstream billing-api 503 request=9160
+2026-12-28 11:00:52 ERROR gateway upstream billing-api 503 request=9161
+2026-12-28 11:00:54 ERROR gateway upstream billing-api 503 request=9162
+2026-12-28 11:00:55 INFO billing-api request=7371 status=200
+2026-12-28 11:00:56 ERROR gateway upstream billing-api 503 request=9163
+2026-12-28 11:00:58 ERROR gateway upstream billing-api 503 request=9164
+2026-12-28 11:01:00 INFO billing-api request=7372 status=200
+2026-12-28 11:01:00 ERROR gateway upstream billing-api 503 request=9165
+2026-12-28 11:01:02 ERROR gateway upstream billing-api 503 request=9166
+2026-12-28 11:01:04 ERROR gateway upstream billing-api 503 request=9167
+2026-12-28 11:01:05 INFO billing-api request=7373 status=200
+2026-12-28 11:01:06 ERROR gateway upstream billing-api 503 request=9168
+2026-12-28 11:01:08 ERROR gateway upstream billing-api 503 request=9169
+2026-12-28 11:01:10 INFO billing-api request=7374 status=200
+2026-12-28 11:01:10 ERROR gateway upstream billing-api 503 request=9170
+2026-12-28 11:01:12 ERROR gateway upstream billing-api 503 request=9171
+2026-12-28 11:01:14 ERROR gateway upstream billing-api 503 request=9172
+2026-12-28 11:01:15 INFO billing-api request=7375 status=200
+2026-12-28 11:01:16 ERROR gateway upstream billing-api 503 request=9173
+2026-12-28 11:01:18 ERROR gateway upstream billing-api 503 request=9174
+2026-12-28 11:01:20 INFO billing-api request=7376 status=200
+2026-12-28 11:01:20 ERROR gateway upstream billing-api 503 request=9175
+2026-12-28 11:01:22 ERROR gateway upstream billing-api 503 request=9176
+2026-12-28 11:01:24 ERROR gateway upstream billing-api 503 request=9177
+2026-12-28 11:01:25 INFO billing-api request=7377 status=200
+2026-12-28 11:01:26 ERROR gateway upstream billing-api 503 request=9178
+2026-12-28 11:01:28 ERROR gateway upstream billing-api 503 request=9179
+2026-12-28 11:01:30 INFO billing-api request=7378 status=200
+2026-12-28 11:01:30 ERROR gateway upstream billing-api 503 request=9180
+2026-12-28 11:01:32 ERROR gateway upstream billing-api 503 request=9181
+2026-12-28 11:01:34 ERROR gateway upstream billing-api 503 request=9182
+2026-12-28 11:01:35 INFO billing-api request=7379 status=200
+2026-12-28 11:01:36 ERROR gateway upstream billing-api 503 request=9183
+2026-12-28 11:01:38 ERROR gateway upstream billing-api 503 request=9184
+2026-12-28 11:01:40 INFO billing-api request=7380 status=200
+2026-12-28 11:01:40 ERROR gateway upstream billing-api 503 request=9185
+2026-12-28 11:01:42 ERROR gateway upstream billing-api 503 request=9186
+2026-12-28 11:01:44 ERROR gateway upstream billing-api 503 request=9187
+2026-12-28 11:01:45 INFO billing-api request=7381 status=200
+2026-12-28 11:01:46 ERROR gateway upstream billing-api 503 request=9188
+2026-12-28 11:01:48 ERROR gateway upstream billing-api 503 request=9189
+2026-12-28 11:01:50 INFO billing-api request=7382 status=200
+2026-12-28 11:01:50 ERROR gateway upstream billing-api 503 request=9190
+2026-12-28 11:01:52 ERROR gateway upstream billing-api 503 request=9191
+2026-12-28 11:01:54 ERROR gateway upstream billing-api 503 request=9192
+2026-12-28 11:01:55 INFO billing-api request=7383 status=200
+2026-12-28 11:01:56 ERROR gateway upstream billing-api 503 request=9193
+2026-12-28 11:01:58 ERROR gateway upstream billing-api 503 request=9194
+2026-12-28 11:02:00 INFO billing-api request=7384 status=200
+2026-12-28 11:02:00 ERROR gateway upstream billing-api 503 request=9195
+2026-12-28 11:02:02 ERROR gateway upstream billing-api 503 request=9196
+2026-12-28 11:02:04 ERROR gateway upstream billing-api 503 request=9197
+2026-12-28 11:02:05 INFO billing-api request=7385 status=200
+2026-12-28 11:02:06 ERROR gateway upstream billing-api 503 request=9198
+2026-12-28 11:02:08 ERROR gateway upstream billing-api 503 request=9199
+2026-12-28 11:02:10 INFO billing-api request=7386 status=200
+2026-12-28 11:02:10 ERROR gateway upstream billing-api 503 request=9200
+2026-12-28 11:02:12 ERROR gateway upstream billing-api 503 request=9201
+2026-12-28 11:02:14 ERROR gateway upstream billing-api 503 request=9202
+2026-12-28 11:02:15 INFO billing-api request=7387 status=200
+2026-12-28 11:02:16 ERROR gateway upstream billing-api 503 request=9203
+2026-12-28 11:02:18 ERROR gateway upstream billing-api 503 request=9204
+2026-12-28 11:02:20 INFO billing-api request=7388 status=200
+2026-12-28 11:02:20 ERROR gateway upstream billing-api 503 request=9205
+2026-12-28 11:02:22 ERROR gateway upstream billing-api 503 request=9206
+2026-12-28 11:02:24 ERROR gateway upstream billing-api 503 request=9207
+2026-12-28 11:02:25 INFO billing-api request=7389 status=200
+2026-12-28 11:02:26 ERROR gateway upstream billing-api 503 request=9208
+2026-12-28 11:02:28 ERROR gateway upstream billing-api 503 request=9209
+2026-12-28 11:02:30 INFO billing-api request=7390 status=200
+2026-12-28 11:02:30 ERROR gateway upstream billing-api 503 request=9210
+2026-12-28 11:02:32 ERROR gateway upstream billing-api 503 request=9211
+2026-12-28 11:02:34 ERROR gateway upstream billing-api 503 request=9212
+2026-12-28 11:02:35 INFO billing-api request=7391 status=200
+2026-12-28 11:02:36 ERROR gateway upstream billing-api 503 request=9213
+2026-12-28 11:02:38 ERROR gateway upstream billing-api 503 request=9214
+2026-12-28 11:02:40 INFO billing-api request=7392 status=200
+2026-12-28 11:02:40 ERROR gateway upstream billing-api 503 request=9215
+2026-12-28 11:02:42 ERROR gateway upstream billing-api 503 request=9216
+2026-12-28 11:02:44 ERROR gateway upstream billing-api 503 request=9217
+2026-12-28 11:02:45 INFO billing-api request=7393 status=200
+2026-12-28 11:02:46 ERROR gateway upstream billing-api 503 request=9218
+2026-12-28 11:02:48 ERROR gateway upstream billing-api 503 request=9219
+2026-12-28 11:02:50 INFO billing-api request=7394 status=200
+2026-12-28 11:02:50 ERROR gateway upstream billing-api 503 request=9220
+2026-12-28 11:02:52 ERROR gateway upstream billing-api 503 request=9221
+2026-12-28 11:02:54 ERROR gateway upstream billing-api 503 request=9222
+2026-12-28 11:02:55 INFO billing-api request=7395 status=200
+2026-12-28 11:02:56 ERROR gateway upstream billing-api 503 request=9223
+2026-12-28 11:02:58 ERROR gateway upstream billing-api 503 request=9224
+2026-12-28 11:03:00 INFO billing-api request=7396 status=200
+2026-12-28 11:03:00 ERROR gateway upstream billing-api 503 request=9225
+2026-12-28 11:03:02 ERROR gateway upstream billing-api 503 request=9226
+2026-12-28 11:03:04 ERROR gateway upstream billing-api 503 request=9227
+2026-12-28 11:03:05 INFO billing-api request=7397 status=200
+2026-12-28 11:03:06 ERROR gateway upstream billing-api 503 request=9228
+2026-12-28 11:03:08 ERROR gateway upstream billing-api 503 request=9229
+2026-12-28 11:03:10 INFO billing-api request=7398 status=200
+2026-12-28 11:03:10 ERROR gateway upstream billing-api 503 request=9230
+2026-12-28 11:03:12 ERROR gateway upstream billing-api 503 request=9231
+2026-12-28 11:03:14 ERROR gateway upstream billing-api 503 request=9232
+2026-12-28 11:03:15 INFO billing-api request=7399 status=200
+2026-12-28 11:03:16 ERROR gateway upstream billing-api 503 request=9233
+2026-12-28 11:03:18 ERROR gateway upstream billing-api 503 request=9234
+2026-12-28 11:03:20 INFO billing-api request=7400 status=200
+2026-12-28 11:03:20 ERROR gateway upstream billing-api 503 request=9235
+2026-12-28 11:03:22 ERROR gateway upstream billing-api 503 request=9236
+2026-12-28 11:03:24 ERROR gateway upstream billing-api 503 request=9237
+2026-12-28 11:03:25 INFO billing-api request=7401 status=200
+2026-12-28 11:03:26 ERROR gateway upstream billing-api 503 request=9238
+2026-12-28 11:03:28 ERROR gateway upstream billing-api 503 request=9239
+2026-12-28 11:03:30 INFO billing-api request=7402 status=200
+2026-12-28 11:03:30 ERROR gateway upstream billing-api 503 request=9240
+2026-12-28 11:03:32 ERROR gateway upstream billing-api 503 request=9241
+2026-12-28 11:03:34 ERROR gateway upstream billing-api 503 request=9242
+2026-12-28 11:03:35 INFO billing-api request=7403 status=200
+2026-12-28 11:03:36 ERROR gateway upstream billing-api 503 request=9243
+2026-12-28 11:03:38 ERROR gateway upstream billing-api 503 request=9244
+2026-12-28 11:03:40 INFO billing-api request=7404 status=200
+2026-12-28 11:03:40 ERROR gateway upstream billing-api 503 request=9245
+2026-12-28 11:03:42 ERROR gateway upstream billing-api 503 request=9246
+2026-12-28 11:03:44 ERROR gateway upstream billing-api 503 request=9247
+2026-12-28 11:03:45 INFO billing-api request=7405 status=200
+2026-12-28 11:03:46 ERROR gateway upstream billing-api 503 request=9248
+2026-12-28 11:03:48 ERROR gateway upstream billing-api 503 request=9249
+2026-12-28 11:03:50 INFO billing-api request=7406 status=200
+2026-12-28 11:03:50 ERROR gateway upstream billing-api 503 request=9250
+2026-12-28 11:03:52 ERROR gateway upstream billing-api 503 request=9251
+2026-12-28 11:03:54 ERROR gateway upstream billing-api 503 request=9252
+2026-12-28 11:03:55 INFO billing-api request=7407 status=200
+2026-12-28 11:03:56 ERROR gateway upstream billing-api 503 request=9253
+2026-12-28 11:03:58 ERROR gateway upstream billing-api 503 request=9254
+2026-12-28 11:04:00 INFO billing-api request=7408 status=200
+2026-12-28 11:04:00 ERROR gateway upstream billing-api 503 request=9255
+2026-12-28 11:04:02 ERROR gateway upstream billing-api 503 request=9256
+2026-12-28 11:04:04 ERROR gateway upstream billing-api 503 request=9257
+2026-12-28 11:04:05 INFO billing-api request=7409 status=200
+2026-12-28 11:04:06 ERROR gateway upstream billing-api 503 request=9258
+2026-12-28 11:04:08 ERROR gateway upstream billing-api 503 request=9259
+2026-12-28 11:04:10 INFO billing-api request=7410 status=200
+2026-12-28 11:04:15 INFO billing-api request=7411 status=200
+2026-12-28 11:04:20 INFO billing-api request=7412 status=200
+2026-12-28 11:04:25 INFO billing-api request=7413 status=200
+2026-12-28 11:04:30 INFO billing-api request=7414 status=200
+2026-12-28 11:04:35 INFO billing-api request=7415 status=200
+2026-12-28 11:04:40 INFO billing-api request=7416 status=200
+2026-12-28 11:04:45 INFO billing-api request=7417 status=200
+2026-12-28 11:04:50 INFO billing-api request=7418 status=200
+2026-12-28 11:04:55 INFO billing-api request=7419 status=200

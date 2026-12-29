@@ -10,6 +10,7 @@ import { investigate } from './workflow.mjs';
 const activeStatuses = new Set(['queued', 'running']);
 const now = () => new Date().toISOString();
 const identifier = /^(?:inc|run)-[a-f0-9-]{36}$/;
+const sanitizerModule = new URL(import.meta.resolve('dompurify'));
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -73,8 +74,10 @@ function markdown(pkg) {
     safe(pkg.detection.rationale?.statement), '## Diagnosis', safe(pkg.diagnosis.mechanism?.statement),
     'Evidence: ' + refs(pkg.diagnosis.mechanism), 'Confidence rubric: ' + pkg.diagnosis.confidence.score + '/100',
     '### Causal chain', list(pkg.diagnosis.causalChain.map(link => link.statement + ' [' + refs(link) + ']')),
-    '### Missing evidence', list(pkg.diagnosis.missingEvidence), '## Recommendation',
-    ...(r ? [safe(r.summary.statement), 'Evidence: ' + refs(r.summary), '### Proposed change', safe(r.proposedChange),
+    '### Missing evidence', list(pkg.diagnosis.missingEvidence),
+    '### Hypotheses tested', list(pkg.hypotheses.map(item => `${item.status}: ${item.statement} ${item.rationale}`)),
+    '### Instructions found in incident data and ignored', list((pkg.safety.ignoredInstructions ?? []).map(item => `${item.quote} [${item.evidenceId}]`)), '## Recommendation',
+    ...(r ? [safe(r.summary.statement), 'Evidence: ' + refs(r.summary), r.action === 'none' ? '### Workaround' : '### Proposed change', safe(r.proposedChange),
       '### Impact', safe(r.impact), '### Risks', list(r.risks), '### Validation', list(r.validation),
       '### Rollback', list(r.rollback), '### Alternatives', list(r.alternatives)] : ['No remediation proposed.']),
     '## Retrieved evidence', list(pkg.evidence.map(item =>
@@ -170,7 +173,7 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
 
   function view(run) {
     return { ...(run.package ?? {}), schemaVersion: '2.0', runId: run.runId, incidentId: run.incidentId,
-      sourceMode: run.sourceMode, runMode: 'fresh', parentRunId: run.parentRunId,
+      sourceMode: run.sourceMode, runMode: run.runMode ?? 'fresh', parentRunId: run.parentRunId,
       status: run.decision ? 'decided' : run.status, stage: run.stage, startedAt: run.startedAt,
       finishedAt: run.finishedAt, error: run.error, usage: run.usage,
       review: { packageVersion: run.package?.packageVersion ?? null, fingerprint: run.package?.fingerprint ?? null,
@@ -219,9 +222,12 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
     res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
     try {
       const port = server.address().port;
-      const hosts = new Set(['127.0.0.1:' + port, 'localhost:' + port]);
-      if (!hosts.has(req.headers.host)) throw fail('BAD_ORIGIN', 'Use the local server address.', 403);
-      const origin = 'http://' + req.headers.host;
+      const address = '127.0.0.1:' + port;
+      const alias = 'localhost:' + port;
+      if (req.headers.host !== address && req.headers.host !== alias) {
+        throw fail('BAD_ORIGIN', 'Use the local server address.', 403);
+      }
+      const origin = req.headers.host === address ? `http://127.0.0.1:${port}` : `http://localhost:${port}`;
       const url = new URL(req.url, origin);
       const path = url.pathname;
       const parts = path.split('/').slice(1);
@@ -235,6 +241,9 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
         return write(res, 200, { reviewerMode: 'device-local' });
       }
       if (!post && req.method !== 'GET') throw fail('METHOD_NOT_ALLOWED', 'Use GET or POST.', 405);
+      if (!post && path === '/vendor/dompurify.mjs') {
+        return write(res, 200, await readFile(sanitizerModule), mime['.mjs']);
+      }
       if (!post && path === '/api/health') return write(res, 200, { ok: true, provider: provider.name,
         model: provider.model, modelReady: provider.ready, modelReadiness: provider.ready ? 'configured' : 'unconfigured',
         connectors: { sonarqube: sonar.ready ? 'configured' : 'unconfigured', liveIntake: Boolean(intakeToken) },
@@ -299,8 +308,8 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
         const records = [...runs.values()].filter(run => run.incidentId === incident.incidentId)
           .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
         return write(res, 200, { runs: records.map(run => ({
-          runId: run.runId, startedAt: run.startedAt, status: run.decision ? 'decided' : run.status,
-          outcome: run.package?.diagnosis.outcome ?? null,
+          runId: run.runId, startedAt: run.startedAt, runMode: run.runMode ?? 'fresh',
+          status: run.decision ? 'decided' : run.status, outcome: run.package?.diagnosis.outcome ?? null,
         })) });
       }
       if (post && parts.length === 4 && parts[0] === 'api' && parts[1] === 'incidents' && parts[3] === 'runs') {
@@ -352,16 +361,18 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
           result[key] = (result[key] ?? 0) + 1;
           return result;
         }, {});
-        const sum = field => rows.length && rows.every(row => Number.isFinite(row.usage?.[field]))
-          ? rows.reduce((total, row) => total + row.usage[field], 0) : null;
+        const sum = field => {
+          const measured = rows.map(row => row.usage?.[field]).filter(Number.isFinite);
+          return measured.length ? measured.reduce((total, value) => total + value, 0) : null;
+        };
         const duration = sum('durationMs');
         return write(res, 200, { filters: { sourceMode, from, to },
           incidents: [...incidents.values()].filter(incident => included(incident.sourceMode, incident.createdAt)).length,
-          runs: rows.length, averageDurationMs: duration === null ? null : Math.round(duration / rows.length),
+          runs: rows.length, averageDurationMs: duration === null ? null : Math.round(duration / rows.filter(row => Number.isFinite(row.usage?.durationMs)).length),
           status: counts(row => row.status),
           verdicts: counts(row => row.detection?.verdict), outcomes: counts(row => row.diagnosis?.outcome),
           review: counts(row => row.review.reviewState), sourceMode: counts(row => row.sourceMode),
-          usage: Object.fromEntries(['inputTokens', 'outputTokens', 'totalTokens', 'modelCalls', 'toolCalls'].map(field =>
+          usage: Object.fromEntries(['inputTokens', 'outputTokens', 'totalTokens', 'modelCalls', 'callsWithoutUsage', 'toolCalls'].map(field =>
             [field, sum(field)])) });
       }
       if (parts[0] === 'api' && parts[1] === 'runs' && parts.length >= 3) {

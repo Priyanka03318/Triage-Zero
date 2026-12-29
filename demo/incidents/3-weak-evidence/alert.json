@@ -1,0 +1,7 @@
+{
+  "title": "Settlement count differs from yesterday",
+  "resourceId": "settlement-rollup",
+  "signal": "operational_alert",
+  "observedAt": "2026-12-28T12:15:00Z",
+  "message": "Settlement count differs from yesterday"
+}

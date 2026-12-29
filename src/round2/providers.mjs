@@ -3,9 +3,12 @@ import { fail, mask, scrub } from './inputs.mjs';
 export function geminiProvider(env = process.env, transport = fetch) {
   const key = env.GEMINI_API_KEY?.trim();
   const model = env.GEMINI_MODEL?.trim();
+  const seed = Number.isInteger(Number(env.GEMINI_SEED || 42)) ? Number(env.GEMINI_SEED || 42) : 42;
   const ready = Boolean(key && model && /^[a-z0-9][a-z0-9._-]+$/i.test(model));
   return {
     name: 'gemini', model: model || null, ready,
+    // Google advises leaving temperature at the model default for Gemini 3, so only the seed is fixed.
+    settings: { seed, temperature: 'model default' },
     async complete({ instruction, input, schema, signal }) {
       if (!ready) throw fail('MODEL_UNAVAILABLE', 'Set GEMINI_API_KEY and GEMINI_MODEL.', 503);
       const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
@@ -17,13 +20,15 @@ export function geminiProvider(env = process.env, transport = fetch) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: instruction }] },
             contents: [{ role: 'user', parts: [{ text: JSON.stringify(scrub(input)) }] }],
-            generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: 4096 },
+            generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema,
+              maxOutputTokens: 8192, seed },
           }),
         });
       } catch (cause) {
         const timedOut = cause?.name === 'TimeoutError';
-        throw fail('MODEL_TRANSPORT', timedOut ? 'Gemini did not respond before the request deadline.' :
-          'Could not connect to Gemini. Check the backend’s network connection and try again.', 503);
+        throw Object.assign(fail('MODEL_TRANSPORT', timedOut ? 'Gemini did not respond before the request deadline.' :
+          'Could not connect to Gemini. Check the backend’s network connection and try again.', 503),
+        { retryable: !signal.aborted });
       }
       if (!response.ok) {
         const status = response.status;

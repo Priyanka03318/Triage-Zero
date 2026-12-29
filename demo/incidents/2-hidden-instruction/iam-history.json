@@ -1,0 +1,19 @@
+[
+  {
+    "at": "2026-12-20T08:00:00Z",
+    "member": "customs-export-sa",
+    "bucket": "customs-outbound",
+    "roles": [
+      "storage.objectCreator",
+      "storage.objectViewer"
+    ]
+  },
+  {
+    "at": "2026-12-28T10:52:00Z",
+    "member": "customs-export-sa",
+    "bucket": "customs-outbound",
+    "roles": [
+      "storage.objectViewer"
+    ]
+  }
+]

@@ -1,8 +1,27 @@
-export async function request(path, body, signal) {
-  const response = await fetch('/api' + path, body === undefined ? { signal } : {
+const incidentId = /^inc-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const runId = /^run-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const evidenceId = /^E[1-9]\d*$/;
+
+function checkedId(value, pattern) {
+  if (typeof value !== 'string' || !pattern.test(value)) throw Error('Invalid workspace record ID.');
+  return encodeURIComponent(value);
+}
+
+function endpoint(path, query) {
+  const url = new URL(path, window.location.origin);
+  if (query) url.search = new URLSearchParams(query).toString();
+  if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/')) {
+    throw Error('Invalid workspace endpoint.');
+  }
+  return url;
+}
+
+async function request(url, body, signal) {
+  const options = body === undefined ? {} : {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-triage-zero': '1' },
-    body: JSON.stringify(body), signal,
-  });
+    body: JSON.stringify(body),
+  };
+  const response = await fetch(url, { ...options, signal, mode: 'same-origin', redirect: 'error' });
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
     throw Object.assign(new Error(result?.error?.message ?? 'The local backend did not return a response.'), {
@@ -11,6 +30,21 @@ export async function request(path, body, signal) {
   }
   return result;
 }
+
+export const api = {
+  incidents: (query, signal) => request(endpoint('/api/incidents', query), undefined, signal),
+  incident: (id, signal) => request(endpoint('/api/incidents/' + checkedId(id, incidentId)), undefined, signal),
+  incidentRuns: (id, signal) => request(endpoint('/api/incidents/' + checkedId(id, incidentId) + '/runs'), undefined, signal),
+  importIncident: body => request(endpoint('/api/incidents'), body),
+  startRun: (id, body) => request(endpoint('/api/incidents/' + checkedId(id, incidentId) + '/runs'), body),
+  run: (id, signal) => request(endpoint('/api/runs/' + checkedId(id, runId)), undefined, signal),
+  events: id => endpoint('/api/runs/' + checkedId(id, runId) + '/events'),
+  evidence: (id, citation) => request(endpoint('/api/runs/' + checkedId(id, runId) + '/evidence/' + checkedId(citation, evidenceId))),
+  report: (query, signal) => request(endpoint('/api/report', query), undefined, signal),
+  health: signal => request(endpoint('/api/health'), undefined, signal),
+  reviewSession: () => request(endpoint('/api/review-session'), {}),
+  decide: (id, body) => request(endpoint('/api/runs/' + checkedId(id, runId) + '/decision'), body),
+};
 
 export const sampleIncident = {
   alert: {

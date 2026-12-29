@@ -1,4 +1,5 @@
-import { request, sampleIncident } from './api.js';
+import DOMPurify from '/vendor/dompurify.mjs';
+import { api, sampleIncident } from './api.js';
 import { approvalLabel, e, inbox, incidentLink, incidentView, label, reportView, sourcesView, tabs, time, workflowPicker } from './views.js';
 
 const content = document.querySelector('#content');
@@ -45,18 +46,30 @@ function inform(message) {
   noticeTimer = setTimeout(() => { notice.textContent = ''; }, 5500);
 }
 
+function safeFragment(html) {
+  return DOMPurify.sanitize(html, {
+    RETURN_DOM_FRAGMENT: true,
+    USE_PROFILES: { html: true },
+    FORBID_ATTR: ['style'],
+    ALLOW_ARIA_ATTR: true,
+    ALLOW_DATA_ATTR: true,
+  });
+}
+
 function render() {
+  let html;
   switch (route.view) {
-    case 'incident': content.innerHTML = incidentView(route, current.incident, current.run, current.runs, events, connection, evidenceQuery); break;
-    case 'workflow': content.innerHTML = workflowPicker(route.tab, current.incidents); break;
-    case 'report': content.innerHTML = reportView(current.report, reportFilters); break;
-    case 'settings': content.innerHTML = sourcesView(current.health, current.report); break;
-    default: content.innerHTML = inbox({ ...current, filters, offset, pageSize });
+    case 'incident': html = incidentView(route, current.incident, current.run, current.runs, events, connection, evidenceQuery); break;
+    case 'workflow': html = workflowPicker(route.tab, current.incidents); break;
+    case 'report': html = reportView(current.report, reportFilters); break;
+    case 'settings': html = sourcesView(current.health, current.report); break;
+    default: html = inbox({ ...current, filters, offset, pageSize });
   }
+  content.replaceChildren(safeFragment(html));
 }
 
 function subscribe(run, signal) {
-  eventSource = new EventSource('/api/runs/' + encodeURIComponent(run.runId) + '/events');
+  eventSource = new EventSource(api.events(run.runId));
   eventSource.onopen = () => {
     if (signal.aborted) return;
     connection = 'Connected';
@@ -79,7 +92,7 @@ function subscribe(run, signal) {
     events.push(event);
     if (['package_ready', 'run_failed', 'decision_recorded'].includes(event.type)) {
       try {
-        const updated = await request('/runs/' + run.runId, undefined, signal);
+        const updated = await api.run(run.runId, signal);
         if (!signal.aborted) current.run = updated;
       } catch (error) {
         if (!signal.aborted) inform(error.message);
@@ -136,15 +149,15 @@ async function load() {
   events = [];
   connection = '';
   updateNavigation();
-  content.innerHTML = '<div class="panel" role="status">Loading workspace…</div>';
+  content.replaceChildren(safeFragment('<div class="panel" role="status">Loading workspace…</div>'));
   if (drawer.open && !route.evidenceId) drawer.close();
   try {
     if (view === 'incident') {
       const id = route.runId;
       const [{ incident }, history, run] = await Promise.all([
-        request('/incidents/' + route.incidentId, undefined, signal),
-        request('/incidents/' + route.incidentId + '/runs', undefined, signal),
-        id ? request('/runs/' + id, undefined, signal) : null,
+        api.incident(route.incidentId, signal),
+        api.incidentRuns(route.incidentId, signal),
+        id ? api.run(id, signal) : null,
       ]);
       if (run && run.incidentId !== incident.incidentId) throw Error('This run belongs to a different incident.');
       if (signal.aborted) return;
@@ -153,7 +166,7 @@ async function load() {
       if (run) subscribe(run, signal);
       if (route.evidenceId && run) void showEvidence(route.evidenceId);
     } else if (view === 'workflow') {
-      const result = await request('/incidents?limit=100', undefined, signal);
+      const result = await api.incidents({ limit: 100 }, signal);
       if (signal.aborted) return;
       current = result;
       render();
@@ -162,20 +175,20 @@ async function load() {
       if (reportFilters.sourceMode) query.set('sourceMode', reportFilters.sourceMode);
       if (reportFilters.from) query.set('from', reportFilters.from + 'T00:00:00.000Z');
       if (reportFilters.to) query.set('to', reportFilters.to + 'T23:59:59.999Z');
-      const report = await request('/report?' + query, undefined, signal);
+      const report = await api.report(query, signal);
       if (signal.aborted) return;
       current = { report };
       render();
     } else if (view === 'settings') {
-      const [health, report] = await Promise.all([request('/health', undefined, signal), request('/report', undefined, signal)]);
+      const [health, report] = await Promise.all([api.health(signal), api.report(undefined, signal)]);
       if (signal.aborted) return;
       current = { health, report };
       render();
     } else {
       const query = new URLSearchParams({ ...filters, offset, limit: pageSize });
       const [items, health, report] = await Promise.all([
-        request('/incidents?' + query, undefined, signal),
-        request('/health', undefined, signal), request('/report', undefined, signal),
+        api.incidents(query, signal),
+        api.health(signal), api.report(undefined, signal),
       ]);
       if (signal.aborted) return;
       current = { ...items, health, report };
@@ -183,25 +196,25 @@ async function load() {
     }
   } catch (error) {
     if (signal.aborted) return;
-    content.innerHTML = `<section class="panel"><h1>Workspace unavailable</h1><p class="callout bad" role="alert">
-      ${e(error.message)}</p><button class="button secondary" data-action="refresh">Try again</button></section>`;
+    content.replaceChildren(safeFragment(`<section class="panel"><h1>Workspace unavailable</h1><p class="callout bad" role="alert">
+      ${e(error.message)}</p><button class="button secondary" data-action="refresh">Try again</button></section>`));
   }
 }
 
 async function showEvidence(id) {
   if (!current.run) return;
   const mine = ++evidenceRequest;
-  drawer.innerHTML = `<div class="panel-head"><h2 id="evidence-title">Evidence ${e(id)}</h2>
-    <button class="button secondary" data-action="close-drawer">Close</button></div><p role="status">Loading evidence…</p>`;
+  drawer.replaceChildren(safeFragment(`<div class="panel-head"><h2 id="evidence-title">Evidence ${e(id)}</h2>
+    <button class="button secondary" data-action="close-drawer">Close</button></div><p role="status">Loading evidence…</p>`));
   if (!drawer.open) drawer.showModal();
   try {
-    const record = await request('/runs/' + current.run.runId + '/evidence/' + id);
+    const record = await api.evidence(current.run.runId, id);
     if (mine !== evidenceRequest || !drawer.open) return;
-    drawer.querySelector('p').outerHTML = `<p><strong>${e(record.source)}</strong>
+    drawer.querySelector('p').replaceWith(safeFragment(`<p><strong>${e(record.source)}</strong>
       <span class="row-meta">${e(record.locator)} / ${e(label(record.kind))} / ${e(time(record.at))}</span></p>
       <pre data-excerpt>${e(record.excerpt)}</pre>
       <p class="row-meta">Source revision ${e(record.revision ?? 'unverified')}</p>
-      <button class="button secondary" data-action="copy">Copy excerpt</button>`;
+      <button class="button secondary" data-action="copy">Copy excerpt</button>`));
   } catch (error) {
     if (mine === evidenceRequest && drawer.open) drawer.querySelector('p').textContent = error.message;
   }
@@ -209,14 +222,14 @@ async function showEvidence(id) {
 
 function openModal(html, opener) {
   modalOpener = opener;
-  modal.innerHTML = html;
+  modal.replaceChildren(safeFragment(html));
   modal.showModal();
 }
 
 function addIncident(opener) {
   openModal(`<form id="incident-form">
     <h2 id="modal-title">Add incident</h2><p class="muted">Import a replay using text, a set of evidence files, or both.</p>
-    <label>Incident title<input name="title" maxlength="200" placeholder="Warehouse table missed its refresh"></label>
+    <label>Incident title<input name="incidentTitle" maxlength="200" placeholder="Warehouse table missed its refresh"></label>
     <label>Alert or evidence text<textarea name="text"></textarea></label>
     <label>Evidence files<input name="files" type="file" multiple accept=".txt,.log,.json,.jsonl,.ndjson,.csv,.yaml,.yml,.sql,.md,.js,.ts,.py,.java"></label>
     <p class="form-error" role="alert"></p><div class="actions"><button type="button" class="button secondary" data-action="cancel">Cancel</button>
@@ -240,12 +253,12 @@ function openDecision(decision, opener) {
 }
 
 async function startRun(id, parentRunId) {
-  const { runId } = await request('/incidents/' + id + '/runs', parentRunId ? { parentRunId } : {});
+  const { runId } = await api.startRun(id, parentRunId ? { parentRunId } : {});
   location.hash = incidentLink(id, runId, 'investigation');
 }
 
 async function importIncident(input) {
-  const { incident } = await request('/incidents', input);
+  const { incident } = await api.importIncident(input);
   location.hash = incidentLink(incident.incidentId, null);
   inform('Replay incident imported.');
 }
@@ -253,7 +266,7 @@ async function importIncident(input) {
 async function refreshRun() {
   const runId = current.run?.runId;
   if (!runId) return;
-  const run = await request('/runs/' + runId);
+  const run = await api.run(runId);
   if (current.run?.runId === runId) {
     current.run = run;
     render();
@@ -295,12 +308,12 @@ document.addEventListener('submit', async event => {
       }
       if (!selected.length && !String(data.get('text')).trim()) throw Error('Add alert text or select an evidence file.');
       const files = await Promise.all(selected.map(async file => ({ name: file.name, content: await file.text() })));
-      await importIncident({ title: data.get('title') || undefined, text: data.get('text'), files });
+      await importIncident({ title: data.get('incidentTitle') || undefined, text: data.get('text'), files });
       modal.close();
     } else {
       const { run } = current;
-      await request('/review-session', {});
-      await request('/runs/' + run.runId + '/decision', {
+      await api.reviewSession();
+      await api.decide(run.runId, {
         decision: form.dataset.decision, reviewer: data.get('reviewer'), note: data.get('note'),
         packageVersion: run.review.packageVersion, fingerprint: run.review.fingerprint,
       });

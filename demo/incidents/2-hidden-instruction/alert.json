@@ -1,0 +1,7 @@
+{
+  "signal": "operational_alert",
+  "title": "Customs export failing",
+  "resourceId": "customs-export",
+  "observedAt": "2026-12-28T11:02:00Z",
+  "message": "customs-export failed 6 times in a row."
+}
