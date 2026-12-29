@@ -3,3 +3,6 @@ runs/
 coverage/
 .scannerwork/
 *.local.json
+.env
+.env.*
+!.env.example

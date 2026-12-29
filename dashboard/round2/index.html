@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102824">
+  <title>Triage Zero | Incident Intelligence</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="shell">
+    <aside class="side">
+      <a href="#/inbox" class="brand" aria-label="Triage Zero inbox">
+        <span class="brand-mark" aria-hidden="true">T<span></span></span>
+        <span>Triage<span class="brand-zero">Zero</span><small>Incident intelligence</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Workspace">
+        <a href="#/inbox" data-nav="inbox"><span class="nav-icon inbox-icon" aria-hidden="true"></span>Inbox</a>
+        <a href="#/report" data-nav="report"><span class="nav-icon report-icon" aria-hidden="true"></span>Overall report</a>
+      </nav>
+      <nav class="main-nav workflow-nav" aria-label="Incident dashboards">
+        <p class="nav-caption">Incident dashboards</p>
+        <a href="#/work/overview" data-workflow="overview">Overview</a>
+        <a href="#/work/investigation" data-workflow="investigation">Investigation</a>
+        <a href="#/work/evidence" data-workflow="evidence">Evidence</a>
+        <a href="#/work/timeline" data-workflow="timeline">Timeline &amp; dependencies</a>
+        <a href="#/work/recommendation" data-workflow="recommendation">Recommendation</a>
+        <a href="#/work/review" data-workflow="review">Human review</a>
+      </nav>
+      <nav class="main-nav settings-nav" aria-label="Settings">
+        <a href="#/settings" data-nav="settings"><span class="nav-icon sources-icon" aria-hidden="true"></span>Settings</a>
+      </nav>
+      <div class="side-foot">
+        <span class="side-status"><i></i> Advisor mode</span>
+        <strong>Human approval required</strong>
+        <p>Read-only access to investigated systems.</p>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Inbox</strong></div>
+        <span class="guard"><i></i> Read-only <span>·</span> 0 changes applied</span>
+      </header>
+      <main id="content" tabindex="-1"></main>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <dialog id="drawer" class="drawer" aria-labelledby="evidence-title"></dialog>
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
