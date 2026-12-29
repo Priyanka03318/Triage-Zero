@@ -50,17 +50,11 @@ const start = (id, text = 'Run investigation', variant = 'primary') => btn(text,
 const select = (name, title, options, value) => `<label>${e(title)}<select name="${e(name)}">${options.map(([id, text]) =>
   `<option value="${e(id)}"${id === value ? ' selected' : ''}>${e(text)}</option>`).join('')}</select></label>`;
 
-export function inbox({ incidents, total, health, report, filters, offset, pageSize }) {
+export function inbox({ incidents, total, incidentCount, health, report, filters, offset, pageSize }) {
   const readiness = health?.modelReady ? pill('Gemini configured', 'ok') : pill('Gemini setup needed', 'warn');
-  const rows = incidents.filter(item =>
-    (!filters.source || item.sourceMode === filters.source) &&
-    (!filters.severity || item.latestRun?.severity === filters.severity) &&
-    (!filters.domain || item.latestRun?.domain === filters.domain) &&
-    (!filters.review || item.latestRun?.reviewState === filters.review) &&
-    (!filters.query || [item.title, item.alert?.resourceId, item.alert?.signal].join(' ').toLowerCase().includes(filters.query.toLowerCase())));
-  const table = rows.length ? `<div class="ledger"><table>
+  const table = incidents.length ? `<div class="ledger"><table>
     <thead><tr><th scope="col">Incident</th><th scope="col">Source</th><th scope="col">Severity</th><th scope="col">Investigation</th><th scope="col">Review</th><th scope="col">Action</th></tr></thead>
-    <tbody>${rows.map(item => {
+    <tbody>${incidents.map(item => {
       const status = item.latestRun?.status;
       const link = incidentLink(item.incidentId, item.latestRun?.runId, status === 'running' || status === 'queued' ? 'investigation' : 'overview');
       return `<tr><td><a class="table-link" href="${link}">${e(item.title)}</a>
@@ -72,9 +66,9 @@ export function inbox({ incidents, total, health, report, filters, offset, pageS
         <td data-label="Action">${status ? `<a class="button secondary" href="${link}">Open</a>` :
           start(item.incidentId, 'Investigate', 'secondary')}</td></tr>`;
     }).join('')}</tbody></table></div>` : empty(
-    total ? 'No incidents match these filters' : 'No incidents yet',
-    total ? 'Adjust filters or check the next page.' : 'Add a replay or send an alert from your live pipeline.',
-    total ? '' : btn('Add incident', 'add'));
+    incidentCount ? 'No incidents match these filters' : 'No incidents yet',
+    incidentCount ? 'Adjust your search or filters.' : 'Add a replay or send an alert from your live pipeline.',
+    incidentCount ? '' : btn('Add incident', 'add'));
   return head('Incident inbox', 'Investigate pipeline alerts and review evidence-backed recommendations.',
     btn('Add incident', 'add', 'primary')) +
     `<section class="intro"><div class="intro-copy"><h2>Investigate an alert</h2>
@@ -85,7 +79,7 @@ export function inbox({ incidents, total, health, report, filters, offset, pageS
       <li><i></i><span>Investigate</span><span>Hypotheses and evidence</span></li>
       <li><i></i><span>Diagnose</span><span>Causal chain</span></li>
       <li><i></i><span>Review</span><span>Human decision</span></li></ol></div></section>` +
-    stats([['Incidents', number(total)], ['Active runs', number(report ? (report.status.running ?? 0) + (report.status.queued ?? 0) : null)],
+    stats([['Incidents', number(incidentCount)], ['Active runs', number(report ? (report.status.running ?? 0) + (report.status.queued ?? 0) : null)],
       ['Awaiting review', number(report?.review.pending ?? (report ? 0 : null))],
       ['Inconclusive', number(report?.outcomes.inconclusive ?? (report ? 0 : null))]]) +
     section('Incidents', `<form id="inbox-filters" class="filters">

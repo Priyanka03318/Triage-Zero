@@ -172,8 +172,9 @@ async function load() {
       current = { health, report };
       render();
     } else {
+      const query = new URLSearchParams({ ...filters, offset, limit: pageSize });
       const [items, health, report] = await Promise.all([
-        request('/incidents?offset=' + offset + '&limit=' + pageSize, undefined, signal),
+        request('/incidents?' + query, undefined, signal),
         request('/health', undefined, signal), request('/report', undefined, signal),
       ]);
       if (signal.aborted) return;
@@ -263,9 +264,14 @@ document.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
   const data = new FormData(form);
-  if (form.id === 'inbox-filters' || form.id === 'evidence-filter') {
-    if (form.id === 'inbox-filters') filters = Object.fromEntries(data);
-    else evidenceQuery = String(data.get('query') ?? '');
+  if (form.id === 'inbox-filters') {
+    filters = Object.fromEntries(data);
+    offset = 0;
+    await load();
+    return;
+  }
+  if (form.id === 'evidence-filter') {
+    evidenceQuery = String(data.get('query') ?? '');
     render();
     return;
   }

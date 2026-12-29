@@ -89,6 +89,31 @@ test('the default dashboard serves the Round 2 workspace assets', async t => {
   }
 });
 
+test('inbox search and filters apply before pagination and return matching totals', async t => {
+  const http = await fixture(t, { provider: provider() });
+  const older = await http.post('/api/incidents', { alert: { ...alert,
+    title: 'Older delivery alert', resourceId: 'shipment-loader', signal: 'rare & specific' } });
+  assert.equal(older.status, 201);
+  const { incident } = await older.json();
+  for (let index = 0; index < 51; index++) {
+    assert.equal((await http.post('/api/incidents', { title: 'Recent delivery ' + index, text: 'New shipment' })).status, 201);
+  }
+  const list = async params => (await http.get('/api/incidents?' + new URLSearchParams(params))).json();
+  const first = await list({ limit: 50 });
+  assert.equal(first.incidents.length, 50);
+  assert.equal(first.total, 52);
+  assert.ok(!first.incidents.some(item => item.incidentId === incident.incidentId));
+  const found = await list({ query: '  RARE & SPECIFIC  ', source: 'replay', limit: 50 });
+  assert.deepEqual(found.incidents.map(item => item.incidentId), [incident.incidentId]);
+  assert.equal(found.total, 1);
+  assert.equal(found.incidentCount, 52);
+  assert.deepEqual((await list({ query: 'shipment-loader', source: 'live' })).incidents, []);
+  const second = await list({ query: 'DELIVERY', offset: 50, limit: 50 });
+  assert.equal(second.total, 52);
+  assert.equal(second.incidents.length, 2);
+  assert.ok(second.incidents.some(item => item.incidentId === incident.incidentId));
+});
+
 test('Omega delivers a cited package and a human records a decision', async t => {
   const http = await fixture(t, { provider: provider() });
   const response = await http.post('/api/intake', input, { authorization: 'Bearer demo-test-token' });
@@ -376,6 +401,40 @@ test('common log timestamps are normalized to UTC and appear on the timeline', a
     sonar: { ready: false }, emit: async () => {} });
   assert.deepEqual(result.timeline.filter(item => item.kind === 'log').map(item => item.at), timestamps);
   assert.equal(result.evidence.find(item => item.locator === 'L6').at, null);
+});
+
+test('CSV evidence separates row counts from timestamps while preserving quoted comma fractions', () => {
+  const rows = [
+    '2026-12-28 02:04:10,123',
+    '2026-12-28 02:04:11,123456',
+    '"warehouse,west","2026-12-28 02:04:12,345",20',
+    'warehouse,2026-12-28T07:34:13.500+0530,50',
+  ];
+  const incident = normalizeInput({ alert, files: [{ name: 'metrics.csv', content: rows.join('\n') }] }, false);
+  const { observations } = readObservations(incident, 'get_metrics');
+  assert.deepEqual(observations.map(item => item.at), ['2026-12-28T02:04:10.000Z', '2026-12-28T02:04:11.000Z',
+    '2026-12-28T02:04:12.345Z', '2026-12-28T02:04:13.500Z']);
+  assert.deepEqual(observations.map(item => item.excerpt), rows);
+});
+
+test('numeric Unix timestamps in JSON and JSONL appear on the timeline in UTC', async () => {
+  const start = Date.parse('2026-12-28T02:04:10Z');
+  const incident = normalizeInput({ ...input, files: [
+    ...input.files,
+    { name: 'changes.json', content: JSON.stringify([
+      { timestamp: start, change: 'started deploy' },
+      { at: (start + 1000) / 1000, change: 'validated deploy' },
+      { rows: start, change: 'row count only' },
+    ], null, 2) },
+    { name: 'deploy.jsonl', content: JSON.stringify({ timestamp: (start + 2000) / 1000, change: 'retry started' }) +
+      '\n' + JSON.stringify({ timestamp: start + 3000, change: 'retry ended' }) },
+  ] }, false);
+  const result = await investigate({ incident, run: { runId: 'epoch-timestamp-test' },
+    provider: provider(), sonar: { ready: false }, emit: async () => {} });
+  assert.deepEqual(result.timeline.filter(item => item.kind === 'change').map(item => item.at),
+    ['2026-12-28T02:04:10.000Z', '2026-12-28T02:04:11.000Z', '2026-12-28T02:04:12.000Z', '2026-12-28T02:04:13.000Z']);
+  assert.equal(result.evidence.find(item => item.locator === '$[2]').at, null);
+  assert.deepEqual(result.evidence.filter(item => item.source === 'deploy.jsonl').map(item => item.locator), ['L1', 'L2']);
 });
 
 test('pretty-printed JSON keeps changes with their own timestamps and JSONL keeps line locators', () => {

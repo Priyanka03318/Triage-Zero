@@ -46,6 +46,11 @@ export const fail = (code, message, status = 400) => Object.assign(new Error(mes
 const timestampPattern = /(?<![\w])(\d{4}-\d\d-\d\d)(?:[Tt]|[ \t]+|,[ \t]*)(\d\d:\d\d:\d\d)(?:[.,](\d{1,9}))?(?:[ \t]?(Z|[+-]\d\d:?\d\d))?(?![\w:+-])/i;
 
 function observedTime(value) {
+  if (typeof value === 'number') {
+    const epoch = Math.abs(value) < 100_000_000_000 ? value * 1000 : value;
+    const date = new Date(epoch);
+    return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+  }
   const parts = typeof value === 'string' ? value.match(timestampPattern) : null;
   if (!parts) return null;
   const [, date, time, fraction, zone = 'Z'] = parts;
@@ -119,7 +124,20 @@ export const toolGroups = {
   get_access_and_health: ['iam', 'health'], trace_lineage: ['lineage'], inspect_code: ['code', 'config'],
 };
 
-function* evidenceRecords(content) {
+function csvObservedTime(row) {
+  for (const [field] of row.matchAll(/"(?:[^"]|"")*"|[^",]+/g)) {
+    const at = observedTime(field);
+    if (at) return at;
+  }
+  return null;
+}
+
+function structuredObservedTime(item, text) {
+  const timestamp = item?.at ?? item?.timestamp ?? item?.observedAt ?? item?.observed_at ?? item?.time ?? item?.date;
+  return observedTime(timestamp) ?? observedTime(text);
+}
+
+function* evidenceRecords(content, filename) {
   if (/^\s*[[{]/.test(content)) {
     let structured;
     try {
@@ -131,14 +149,22 @@ function* evidenceRecords(content) {
       const items = Array.isArray(structured) ? structured : [structured];
       for (const [index, item] of items.entries()) {
         const text = JSON.stringify(item);
-        const timestamp = item?.at ?? item?.timestamp ?? item?.observedAt ?? item?.observed_at ?? item?.time ?? item?.date;
-        yield { text, locator: Array.isArray(structured) ? '$[' + index + ']' : '$', at: observedTime(timestamp) ?? observedTime(text) };
+        yield { text, locator: Array.isArray(structured) ? '$[' + index + ']' : '$', at: structuredObservedTime(item, text) };
       }
       return;
     }
   }
+  const csv = /\.csv$/i.test(filename);
   for (const [index, text] of content.split(/\r?\n/).entries()) {
-    yield { text, locator: 'L' + (index + 1), at: observedTime(text) };
+    let item;
+    if (!csv && /^\s*\{/.test(text)) {
+      try {
+        item = JSON.parse(text);
+      } catch {
+        // Keep timestamps in plain text and incomplete JSON records searchable.
+      }
+    }
+    yield { text, locator: 'L' + (index + 1), at: csv ? csvObservedTime(text) : structuredObservedTime(item, text) };
   }
 }
 
@@ -154,7 +180,7 @@ export function readObservations(incident, tool, query = '') {
   for (const file of classified) {
     const revision = digest(file.content);
     const log = tool === 'search_logs' || /\.log$/i.test(file.name);
-    for (const { text: line, locator, at } of evidenceRecords(mask(file.content))) {
+    for (const { text: line, locator, at } of evidenceRecords(mask(file.content), file.name)) {
       if (!line.trim()) continue;
       const lower = line.toLowerCase();
       const termMatches = terms.filter(term => lower.includes(term)).length;

@@ -166,6 +166,7 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
   }
 
   const canApprove = pkg => Boolean(pkg?.reviewEligible) || pkg?.diagnosis?.outcome === 'false_alarm';
+  const reviewState = run => run?.decision?.decision ?? (run?.package ? 'pending' : 'unavailable');
 
   function view(run) {
     return { ...(run.package ?? {}), schemaVersion: '2.0', runId: run.runId, incidentId: run.incidentId,
@@ -173,7 +174,7 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
       status: run.decision ? 'decided' : run.status, stage: run.stage, startedAt: run.startedAt,
       finishedAt: run.finishedAt, error: run.error, usage: run.usage,
       review: { packageVersion: run.package?.packageVersion ?? null, fingerprint: run.package?.fingerprint ?? null,
-        freshness: freshness(run), reviewState: run.decision?.decision ?? (run.package ? 'pending' : 'unavailable'),
+        freshness: freshness(run), reviewState: reviewState(run),
         eligible: canApprove(run.package) && freshness(run) === 'fresh' && !run.decision,
         decision: run.decision ?? null } };
   }
@@ -268,8 +269,27 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
         if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
           throw fail('BAD_REQUEST', 'Specify a nonnegative offset and a limit between 1 and 100.');
         }
-        const rows = [...incidents.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        return write(res, 200, { incidents: rows.slice(offset, offset + limit).map(publicIncident), total: rows.length });
+        const query = url.searchParams.get('query')?.trim().toLowerCase();
+        const source = url.searchParams.get('source');
+        const severity = url.searchParams.get('severity');
+        const domain = url.searchParams.get('domain');
+        const review = url.searchParams.get('review');
+        const latestRuns = new Map();
+        for (const run of runs.values()) {
+          const previous = latestRuns.get(run.incidentId);
+          if (!previous || run.startedAt > previous.startedAt) latestRuns.set(run.incidentId, run);
+        }
+        const rows = [...incidents.values()].filter(incident => {
+          const latest = latestRuns.get(incident.incidentId);
+          return (!source || incident.sourceMode === source) &&
+            (!severity || latest?.package?.detection.severity === severity) &&
+            (!domain || latest?.package?.detection.domain === domain) &&
+            (!review || reviewState(latest) === review) &&
+            (!query || [incident.title, incident.alert?.resourceId, incident.alert?.signal].join(' ').toLowerCase().includes(query));
+        }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        return write(res, 200, { incidents: rows.slice(offset, offset + limit)
+          .map(incident => publicIncident(incident, latestRuns.get(incident.incidentId) ?? null)),
+        total: rows.length, incidentCount: incidents.size });
       }
       if (!post && parts.length === 3 && parts[0] === 'api' && parts[1] === 'incidents') {
         return write(res, 200, { incident: publicIncident(lookup(incidents, parts[2])) });
@@ -436,9 +456,8 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
     }
   });
 
-  function publicIncident(incident) {
-    const latest = [...runs.values()].filter(run => run.incidentId === incident.incidentId)
-      .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+  function publicIncident(incident, latest = [...runs.values()].filter(run => run.incidentId === incident.incidentId)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]) {
     return { incidentId: incident.incidentId, title: incident.title, sourceMode: incident.sourceMode,
       alert: incident.alert, createdAt: incident.createdAt, latestRun: latest ? {
         runId: latest.runId, status: view(latest).status, severity: latest.package?.detection.severity,
