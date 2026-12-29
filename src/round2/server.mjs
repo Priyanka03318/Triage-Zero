@@ -12,7 +12,8 @@ const now = () => new Date().toISOString();
 const identifier = /^(?:inc|run)-[a-f0-9-]{36}$/;
 const sanitizerModule = new URL(import.meta.resolve('dompurify'));
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2' };
 
 async function atomic(file, data) {
   const temp = file + '.' + randomUUID() + '.tmp';
