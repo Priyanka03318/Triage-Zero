@@ -1,0 +1,252 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-49b18aaa-50a5-4c11-989d-7b8621c7a926",
+  "incidentId": "inc-abdf7d16-4279-457d-a010-43936a2dd0cc",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "sql_transformation",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "A recent SQL transformation change modified the order summary model from a LEFT JOIN to an INNER JOIN on shipping, causing 4,091 orders missing shipping records to be excluded and resulting in dropped revenue totals.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "Output orders dropped from 10,000 to 5,909 due to the exclusion of records missing shipping information, leading to incorrect and dropped revenue totals.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:14:00Z Completed input orders stable at 10000; output orders dropped to 5909"
+        },
+        {
+          "evidenceId": "E1",
+          "quote": "Revenue totals dropped after a successful run"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The SQL transformation change from a LEFT JOIN to an INNER JOIN on shipping excluded orders missing shipping records, causing dropped revenue totals.",
+      "supporting": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:14:00Z Completed input orders stable at 10000; output orders dropped to 5909"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "The change log explicitly proves the join condition was modified, and the run logs and metrics confirm the exact row drop resulting from missing shipping records."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "order-summary",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "653e2f6f73de3efa269fa871f8699f759709af69f3950ccb9494aba26edbaca8",
+      "excerpt": "Revenue totals dropped after a successful run",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:26:07.306Z"
+    },
+    {
+      "kind": "run",
+      "source": "sqljob.log",
+      "locator": "L1",
+      "resource": "order-summary",
+      "at": "2026-12-28T12:10:00.000Z",
+      "revision": "973502e3340268bf63eb17d6038c4a4a4aa1aa82b2d7b11a334638afc385b924",
+      "excerpt": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing",
+      "id": "E2",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:26:07.311Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "order-summary",
+      "at": "2026-12-28T12:14:00.000Z",
+      "revision": "dcf12e8f22b73acd6b5b4267b5b551f841480773b171591ac772329060e93408",
+      "excerpt": "2026-12-28T12:14:00Z Completed input orders stable at 10000; output orders dropped to 5909",
+      "id": "E3",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:26:07.319Z"
+    },
+    {
+      "kind": "change",
+      "source": "changes.txt",
+      "locator": "L1",
+      "resource": "order-summary",
+      "at": "2026-12-28T12:03:00.000Z",
+      "revision": "dd16d32fe2fa3103be434b98820f637448f8239b1e18fcd7656e039bdfde4a3f",
+      "excerpt": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping",
+      "id": "E4",
+      "callId": "T4",
+      "retrievedAt": "2026-12-29T13:26:07.324Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:03:00.000Z",
+      "kind": "change",
+      "label": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:10:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:14:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:14:00Z Completed input orders stable at 10000; output orders dropped to 5909",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Revenue totals dropped after a successful run",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "ok",
+    "search_logs": "unavailable",
+    "get_metrics": "ok",
+    "list_changes": "ok",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "Modifying the order summary SQL model from a LEFT JOIN to an INNER JOIN on the shipping table caused any orders lacking a corresponding shipping record to be filtered out of the output, directly decreasing total output volume and revenue.",
+    "component": "order-summary",
+    "mechanism": {
+      "statement": "Modifying the order summary SQL model from a LEFT JOIN to an INNER JOIN on the shipping table caused any orders lacking a corresponding shipping record to be filtered out of the output, directly decreasing total output volume and revenue.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "The order summary SQL transformation was changed to use an INNER JOIN instead of a LEFT JOIN on the shipping table.",
+        "citations": [
+          {
+            "evidenceId": "E4",
+            "quote": "2026-12-28T12:03:00Z Order summary model changed LEFT JOIN shipping to INNER JOIN shipping"
+          }
+        ]
+      },
+      {
+        "statement": "During the subsequent execution, 4,091 orders were excluded from the output because their shipping records were missing.",
+        "citations": [
+          {
+            "evidenceId": "E2",
+            "quote": "2026-12-28T12:10:00Z order-summary completed; 4091 orders excluded because shipping record missing"
+          }
+        ]
+      },
+      {
+        "statement": "Total output orders dropped from 10,000 to 5,909, resulting in dropped revenue totals.",
+        "citations": [
+          {
+            "evidenceId": "E3",
+            "quote": "2026-12-28T12:14:00Z Completed input orders stable at 10000; output orders dropped to 5909"
+          },
+          {
+            "evidenceId": "E1",
+            "quote": "Revenue totals dropped after a successful run"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 75,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": null,
+  "omegaRunId": "workflow_run_d416c5d9-6208-4e14-ad51-af9c377a0dfc",
+  "reviewEligible": false,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": 5378,
+    "cachedInputTokens": null,
+    "outputTokens": 2371,
+    "totalTokens": 7749,
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 23000
+  },
+  "fingerprint": "406c1f9151b3c44550436f7f97685ea4d134cc615f51ad0b6db8f4b4ec284c72"
+}

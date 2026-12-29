@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-29T13:29:49.602Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "plannedCases": 2,
+  "matchedLabels": 2,
+  "executedCases": 2,
+  "failedRuns": 0,
+  "scope": "Synthetic replay. Label agreement only. Causal and citation quality require human review.",
+  "cases": [
+    {
+      "case": "parser-guard",
+      "runId": "run-b1961f06-cff4-4ea5-8741-59e82515f923",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "code_defect",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 7,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 14896
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "code_defect",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "recovered-retry",
+      "runId": "run-116fe150-10f2-40ca-9138-a7ea06610277",
+      "expected": {
+        "verdict": "false_alarm",
+        "domain": null,
+        "outcome": "false_alarm"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": 2198,
+        "cachedInputTokens": null,
+        "outputTokens": 1094,
+        "totalTokens": 3292,
+        "modelCalls": 3,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 15695
+      },
+      "actual": {
+        "verdict": "false_alarm",
+        "domain": "pipeline_failure",
+        "outcome": "false_alarm"
+      },
+      "approvalEligible": true
+    }
+  ],
+  "finishedAt": "2026-12-29T13:30:20.569Z"
+}

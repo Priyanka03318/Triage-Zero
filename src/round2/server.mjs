@@ -165,6 +165,8 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
     return current.revision === run.sourceRevision ? 'fresh' : 'stale';
   }
 
+  const canApprove = pkg => Boolean(pkg?.reviewEligible) || pkg?.diagnosis?.outcome === 'false_alarm';
+
   function view(run) {
     return { ...(run.package ?? {}), schemaVersion: '2.0', runId: run.runId, incidentId: run.incidentId,
       sourceMode: run.sourceMode, runMode: 'fresh', parentRunId: run.parentRunId,
@@ -172,7 +174,7 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
       finishedAt: run.finishedAt, error: run.error, usage: run.usage,
       review: { packageVersion: run.package?.packageVersion ?? null, fingerprint: run.package?.fingerprint ?? null,
         freshness: freshness(run), reviewState: run.decision?.decision ?? (run.package ? 'pending' : 'unavailable'),
-        eligible: Boolean(run.package?.reviewEligible) && freshness(run) === 'fresh' && !run.decision,
+        eligible: canApprove(run.package) && freshness(run) === 'fresh' && !run.decision,
         decision: run.decision ?? null } };
   }
 
@@ -401,8 +403,8 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
           }
           if (body.packageVersion !== run.package.packageVersion || body.fingerprint !== run.package.fingerprint ||
               freshness(run) !== 'fresh') throw fail('STALE_PACKAGE', 'Refresh the package or investigate again.', 409);
-          if (body.decision === 'approved' && !run.package.reviewEligible) {
-            throw fail('NOT_APPROVABLE', 'Approval requires a grounded remediation proposal.', 409);
+          if (body.decision === 'approved' && !canApprove(run.package)) {
+            throw fail('NOT_APPROVABLE', 'Approval requires a grounded remediation proposal or an evidence-backed false alarm.', 409);
           }
           const decision = { decision: body.decision, reviewer: mask(body.reviewer.trim()), reviewerMode: 'device-local',
             note: mask(body.note ?? ''), at: now(), packageVersion: body.packageVersion, fingerprint: body.fingerprint,

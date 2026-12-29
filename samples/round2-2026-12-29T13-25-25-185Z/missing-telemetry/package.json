@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-58e8bbcc-beac-4970-8e66-57506c83a513",
+  "incidentId": "inc-df10fbac-7b0a-455b-8353-0352cccce226",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "uncertain",
+    "domain": "unknown",
+    "severity": "UNKNOWN",
+    "rationale": {
+      "statement": "Evidence is insufficient to determine the cause or nature of the settlement count difference as no job, source, or config details are available.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:14:00Z One observer reports an unexplained count difference; no job, source, or config details available"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "An unexplained count difference in settlements has been reported, but the exact downstream or operational impact cannot be verified with the available evidence.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Settlement count differs from yesterday"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:14:00Z One observer reports an unexplained count difference; no job, source, or config details available"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The settlement count difference is caused by an upstream data delay or missing source records for the settlement rollup job.",
+      "supporting": [
+        {
+          "evidenceId": "E1",
+          "quote": "Settlement count differs from yesterday"
+        }
+      ],
+      "contradicting": [],
+      "status": "open",
+      "rationale": "An unexplained count difference commonly stems from upstream ingest delays or missing partitions."
+    },
+    {
+      "id": "H2",
+      "statement": "The settlement count difference is caused by a recent logic change or filter condition update in the settlement-rollup transformation code.",
+      "supporting": [
+        {
+          "evidenceId": "E2",
+          "quote": "One observer reports an unexplained count difference; no job, source, or config details available"
+        }
+      ],
+      "contradicting": [],
+      "status": "open",
+      "rationale": "Alternatively, a transformation rule or filter modification could alter the aggregated row counts."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "settlement-rollup",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "3a44475e4f6e56c5ba932e1c3def357ae69f2cfda73f752d7f6787f5f02e9acc",
+      "excerpt": "Settlement count differs from yesterday",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:28:47.503Z"
+    },
+    {
+      "kind": "text",
+      "source": "notification.txt",
+      "locator": "L1",
+      "resource": "settlement-rollup",
+      "at": "2026-12-28T12:14:00.000Z",
+      "revision": "19b573ab85cf7a8c29e8f8aff40092e935dbf3b2eb6d7db801bb2dd7b32914d5",
+      "excerpt": "2026-12-28T12:14:00Z One observer reports an unexplained count difference; no job, source, or config details available",
+      "id": "E2",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:28:47.517Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:14:00.000Z",
+      "kind": "text",
+      "label": "2026-12-28T12:14:00Z One observer reports an unexplained count difference; no job, source, or config details available",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Settlement count differs from yesterday",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "empty",
+    "get_metrics": "unavailable",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "inconclusive",
+    "headline": "Cause remains inconclusive",
+    "component": null,
+    "mechanism": null,
+    "causalChain": [],
+    "confidence": {
+      "score": 40,
+      "level": "low",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        }
+      ],
+      "cap": 44
+    },
+    "missingEvidence": [
+      "run history for settlement-rollup",
+      "application or pipeline logs",
+      "source data metrics and record counts",
+      "recent configuration or code changes"
+    ]
+  },
+  "recommendation": null,
+  "omegaRunId": "workflow_run_2baad8c5-80c4-4654-b4e8-ceaa34342923",
+  "reviewEligible": false,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 11,
+    "toolCalls": 9,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 40766
+  },
+  "fingerprint": "398a8bf64ed432580739d71fe21781a1b64c89b4584a61c1f14c3c5d93bca6ea"
+}

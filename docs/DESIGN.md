@@ -1,48 +1,29 @@
-# Triage Zero — Design Document
+# Triage Zero Round 2 design
 
-## 1. Purpose & Problem Statement
+## Purpose
 
-Overnight CI failures and reliability findings are frequently discovered in the morning without reproducible context, verified fixes, or confidence that a proposed patch was actually tested on the same commit it was scanned against. **Triage Zero** addresses this by executing failure-path investigation and repair as a **checkpointed, commit-bound overnight workflow** that leaves a human-reviewable **Morning Repair Report**.
+Triage Zero investigates data-platform alerts and prepares an evidence-backed package for an engineer to review. The agent can collect observations and suggest changes. A human review records a decision against a specific package and applies zero changes.
 
-## 2. System Architecture
+## Components
 
-```mermaid
-flowchart TD
-  Q["Shift Scheduler<br/>(scripts/night-shift.mjs)"] --> W["Omega Workflow Runner<br/>(src/repair-workflow.mjs)"]
-  W --> D["1. Discover<br/>Sonar Issue + Baseline Failure"]
-  D --> R["2. Repair<br/>Tirion Proposal (up to 3)"]
-  R --> G["Statement Safety Guard<br/>(src/candidate-statement.mjs)"]
-  G --> P["3. Replay<br/>Regression + Full Test Suite"]
-  P --> V["4. Verify<br/>Sonar Gate on Exact Tested SHA"]
-  V --> M["Morning Report & Dashboard<br/>(dashboard/ + scripts/dashboard.mjs)"]
-  W -. "Atomic Receipts" .-> C["repair.json & events.ndjson"]
-  C -. "Checkpoint Reuse" .-> W
-```
+| Component | Responsibility |
+| --- | --- |
+| Node.js backend and dashboard | Receive demo alerts or replay files, show evidence and run progress, and record decisions locally. |
+| Omega 1.8.3 | Execute the Observe, Investigate, Diagnose, and Recommend phases with bounded evidence tools. |
+| Gemini Developer API | Generate structured detection, rival hypotheses, diagnosis, and an optional recommendation. The backend checks the schema and verifies exact evidence excerpts. |
+| Optional SonarQube Cloud connector | Read existing findings when the investigation requests relevant code evidence. Results are supplementary and their source revision is unverified. |
 
-## 3. Core Components
+## From alert to decision
 
-| Component | Path | Responsibility |
-| --- | --- | --- |
-| **Workflow Engine** | `src/repair-workflow.mjs` | Runs the 4 sequential Omega tool steps (`discover`, `repair`, `replay`, `verify`) with checkpoint persistence and `phase_reused` resume. |
-| **Checkpointing** | `src/checkpoint.mjs` | Appends structured NDJSON event traces (`events.ndjson`) and atomically saves JSON receipts (`repair.json`). |
-| **Safety Validator** | `src/candidate-statement.mjs` | Extracts a single Java statement from Tirion responses (including fenced/inline code) and blocks multi-statement or malformed edits. |
-| **Sonar Evidence Guard** | `src/sonar-evidence.mjs` | Verifies Sonar task ID, project key, `OK` quality gate, and exact commit binding (`candidate SHA == tested SHA == Sonar SHA`). |
-| **Failure Classifier** | `src/failure-investigation.mjs` | Distinguishes `setup_error` (e.g., JDK mismatch), `assertion_failed` (reproduced bug), and `passed` outcomes. |
-| **Preflight Guard** | `src/preflight.mjs` | Validates repo checkout & pinned SHA, JDK 17/21, Maven runtime, Tirion CLI, Ollama API/models, and Sonar access before queueing jobs. |
-| **Shift Scheduler** | `scripts/night-shift.mjs` | Runs ordered jobs sequentially with `--resume`, `runner.pid` duplicate-start protection, and safe-boundary `pause.flag`. |
-| **Dashboard & Control API** | `scripts/dashboard.mjs`, `dashboard/` | Serves the Morning Repair Report, one-card-per-bug Repair Cards, frozen pause/unplug timer, read-only historical guard (`HTTP 403`), and control API (`POST /api/shift/control`). |
+1. The shipment demo posts an authenticated alert and telemetry after its loader rejects a synthetic event. Replay imports use text or named files. The inbox identifies provenance.
+2. The backend masks supplied material and classifies it by source. Log retrieval ranks matching terms, errors, warnings, and proximity to the alert. Common timestamp formats normalize to UTC. JSON array items retain distinct locators and timestamps.
+3. Gemini receives masked, bounded excerpts. Omega logs the tools used and the model calls. The backend verifies citations, requires independent operational sources for a root cause, and downgrades unsupported conclusions to inconclusive. Upstream throttling can pause and retry within the run budget.
+4. A supported root cause may receive a remediation preview with impact, risks, validation, alternatives, and rollback. Evidence-backed false alarms can be confirmed without remediation. A reviewer can reject or send back any fresh package. A source revision change blocks decisions on the stale package.
 
-## 4. Safety & Recovery Design
+## State and boundaries
 
-1. **Commit binding invariant:** A repair can reach `verified` only if `candidate SHA == replay.testedSha == verify.sha` and `verify.gate === 'OK'`. Stale green scans on older commits are rejected.
-2. **No blind patching:** Setup errors (such as running UNIGE tests on JDK 17 instead of JDK 21) never trigger source modifications.
-3. **Resumable checkpoints:** Both individual Omega runs (`phase_reused`) and shift queues (`--resume`) skip already-completed steps/jobs after verifying checkout integrity.
-4. **Controlled unplug recovery:** `Simulate unplug` stops only the recorded isolated runner PID (`runner.pid`) while keeping the dashboard online. Resume restarts from the saved checkpoint and surfaces the interrupted stage, reused stages, and items completed after recovery.
-5. **Path-traversal protection:** Shift and report scripts enforce `safeChildPath()` (`basename()` + `resolve()` + `startsWith(baseDir + sep)`) on CLI-derived paths.
-6. **Historical integrity:** Completed/historical shifts refuse mutating control actions with `HTTP 403`.
+Run journals record evidence, hypothesis updates, failures, and decisions. The immutable package has a fingerprint tied to the incident revision. The reviewer name and session are device-local. A restart marks an interrupted run as failed so the operator can start another investigation. The runtime uses a loopback-only server, scoped inputs, and read-only investigated-system access.
 
-## 5. Known Failure Modes & Scope Limits
+The live demo represents a producer-submitted telemetry snapshot. Production authentication and continuous source polling are outside this demo. The confidence score is an evidence rubric. The twelve synthetic replays measure label agreement, and package quality requires human review.
 
-- **Single-policy automated repair:** The automated VNC repair guard currently accepts one exact validated statement (`Thread.currentThread().interrupt();`) for the pinned `java:S2142` finding in `ClientEventHandler.stop()`. It does not claim general autonomous repair across arbitrary repositories.
-- **Model output reliability:** Local smaller models (e.g., `qwen3:0.6b`) can emit invalid or wrapped proposals. Invalid proposals are rejected safely with zero source changes committed (see `evidence/blocked-run-89732909/`).
-- **No automated merges:** Triage Zero produces verified candidate commits and review packages; a human reviewer always decides whether to merge.
+See [model configuration](MODEL_CONFIG.md), [approval packages](APPROVAL_PACKAGES.md), and [trace format](REASONING_TRACES.md).

@@ -1,0 +1,407 @@
+{
+  "startedAt": "2026-12-29T13:25:25.198Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "plannedCases": 12,
+  "matchedLabels": 9,
+  "executedCases": 12,
+  "failedRuns": 2,
+  "scope": "Synthetic replay. Label agreement only. Causal and citation quality require human review.",
+  "cases": [
+    {
+      "case": "scheduler-dependency",
+      "runId": "run-a7a268c2-738e-4102-b005-674bd1240fea",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "pipeline_failure",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": false,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 11,
+        "toolCalls": 9,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 27045
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "pipeline_failure",
+        "outcome": "inconclusive"
+      },
+      "approvalEligible": false
+    },
+    {
+      "case": "shipment-contract",
+      "runId": "run-92aa6b14-46d8-44d7-bb7d-7f04f46c565b",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "schema_change",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 5,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 14642
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "schema_change",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "join-regression",
+      "runId": "run-49b18aaa-50a5-4c11-989d-7b8621c7a926",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "sql_transformation",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": 5378,
+        "cachedInputTokens": null,
+        "outputTokens": 2371,
+        "totalTokens": 7749,
+        "modelCalls": 5,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 23000
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "sql_transformation",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": false
+    },
+    {
+      "case": "provider-outage",
+      "runId": "run-9bc2dfcd-6d7a-4af6-9279-0ca03ab500c4",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "gcp_service",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 6,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 13072
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "gcp_service",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "removed-access",
+      "runId": "run-d08d5325-7d08-4832-8666-9cb6a218db0f",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "auth_connectivity",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 8,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 31796
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "auth_connectivity",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "pool-exhaustion",
+      "runId": "run-2778920a-7a96-4bd2-bca9-43c4d6ed2a0d",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "infra_config_change",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": 4541,
+        "cachedInputTokens": null,
+        "outputTokens": 2332,
+        "totalTokens": 6873,
+        "modelCalls": 4,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 18246
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "infra_config_change",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "partner-limit",
+      "runId": "run-e4a0a6ac-eec9-4113-96fb-ee02a4f8be47",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "api_dependency",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 6,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 22612
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "api_dependency",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "duplicate-scan",
+      "runId": "run-3fda5275-fbcc-4002-a9b5-49b98d5063bc",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "data_quality",
+        "outcome": "root_cause_found"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 6,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 22836
+      },
+      "actual": {
+        "verdict": "real_incident",
+        "domain": "data_quality",
+        "outcome": "root_cause_found"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "parser-guard",
+      "runId": "run-b5bea5ac-a76d-40ee-9ba2-8ace57e06a3c",
+      "expected": {
+        "verdict": "real_incident",
+        "domain": "code_defect",
+        "outcome": "root_cause_found"
+      },
+      "status": "failed",
+      "matchedLabels": false,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 3,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 5217
+      },
+      "failure": {
+        "code": "MODEL_UNAVAILABLE",
+        "message": "Gemini returned a server error (HTTP 503). Retry the investigation.",
+        "retryable": true
+      }
+    },
+    {
+      "case": "planned-staging",
+      "runId": "run-7556680d-8cb0-4a57-acfe-8d9fc7990baf",
+      "expected": {
+        "verdict": "false_alarm",
+        "domain": null,
+        "outcome": "false_alarm"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": 2384,
+        "cachedInputTokens": null,
+        "outputTokens": 1486,
+        "totalTokens": 3870,
+        "modelCalls": 3,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 8360
+      },
+      "actual": {
+        "verdict": "false_alarm",
+        "domain": "infra_config_change",
+        "outcome": "false_alarm"
+      },
+      "approvalEligible": true
+    },
+    {
+      "case": "recovered-retry",
+      "runId": "run-9a590249-16f6-4c9c-a95c-660719ccc7b0",
+      "expected": {
+        "verdict": "false_alarm",
+        "domain": null,
+        "outcome": "false_alarm"
+      },
+      "status": "failed",
+      "matchedLabels": false,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 5,
+        "toolCalls": 8,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 12687
+      },
+      "failure": {
+        "code": "MODEL_UNAVAILABLE",
+        "message": "Gemini returned a server error (HTTP 503). Retry the investigation.",
+        "retryable": true
+      }
+    },
+    {
+      "case": "missing-telemetry",
+      "runId": "run-58e8bbcc-beac-4970-8e66-57506c83a513",
+      "expected": {
+        "verdict": null,
+        "domain": null,
+        "outcome": "inconclusive"
+      },
+      "status": "awaiting_review",
+      "matchedLabels": true,
+      "usage": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "modelVersion": "gemini-3.5-flash-lite",
+        "promptVersion": "round2-3",
+        "inputTokens": null,
+        "cachedInputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "modelCalls": 11,
+        "toolCalls": 9,
+        "externalServices": [
+          "Gemini"
+        ],
+        "durationMs": 40766
+      },
+      "actual": {
+        "verdict": "uncertain",
+        "domain": "unknown",
+        "outcome": "inconclusive"
+      },
+      "approvalEligible": false
+    }
+  ],
+  "finishedAt": "2026-12-29T13:29:28.394Z"
+}

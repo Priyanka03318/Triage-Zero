@@ -5,8 +5,11 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 import { createRound2Server } from '../src/round2/server.mjs';
-import { mask } from '../src/round2/inputs.mjs';
+import { mask, normalizeInput, readObservations } from '../src/round2/inputs.mjs';
 import { geminiProvider, sonarConnector } from '../src/round2/providers.mjs';
+import { investigate } from '../src/round2/workflow.mjs';
+import { incidentView } from '../dashboard/round2/views.js';
+import { evaluateRound2 } from '../scripts/evaluate-round2.mjs';
 
 const alert = { alertId: 'test-live-alert', title: 'Loader failure', observedAt: '2026-12-28T03:05:00Z',
   resourceId: 'loader', message: 'Loader failed after a shipment event changed' };
@@ -76,6 +79,16 @@ async function finish(http, incident) {
   assert.fail('Run timed out.');
 }
 
+test('the default dashboard serves the Round 2 workspace assets', async t => {
+  const http = await fixture(t, { provider: provider() });
+  const home = await http.get('/');
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /Incident intelligence/);
+  for (const path of ['/app.js', '/views.js', '/api.js', '/style.css']) {
+    assert.equal((await http.get(path)).status, 200);
+  }
+});
+
 test('Omega delivers a cited package and a human records a decision', async t => {
   const http = await fixture(t, { provider: provider() });
   const response = await http.post('/api/intake', input, { authorization: 'Bearer demo-test-token' });
@@ -135,6 +148,60 @@ test('invented evidence blocks approval and Send back preserves the original dec
     await delay(20);
   }
   assert.fail('Follow-up did not finish.');
+});
+
+test('a conclusion with one cause gets a competing-hypothesis pass and keeps both records', async t => {
+  const model = provider();
+  const original = model.complete;
+  let passes = 0;
+  model.complete = async request => {
+    if (request.input.purpose !== 'investigate') return original(request);
+    passes++;
+    const competing = request.input.alternativePass;
+    const record = request.input.evidence.find(row => row.kind === (competing ? 'schema' : 'log'));
+    const citation = { evidenceId: record.id, quote: record.excerpt };
+    return { value: { action: 'conclude', tool: 'none', query: '', hypotheses: [{
+      id: competing ? 'H2' : 'H1', statement: competing ? 'The input type did not change.' : 'The loader rejected the object type.',
+      status: competing ? 'ruled_out' : 'supported',
+      supporting: competing ? [] : [citation], contradicting: competing ? [citation] : [],
+      rationale: competing ? 'Schema history records the change in type.' : 'The loader log identifies the rejected type.',
+    }] } };
+  };
+  const http = await fixture(t, { provider: model });
+  const { incident } = await (await http.post('/api/incidents', input)).json();
+  const { run } = await finish(http, incident);
+  assert.equal(passes, 2);
+  assert.deepEqual(run.hypotheses.map(item => [item.id, item.status]), [['H1', 'supported'], ['H2', 'ruled_out']]);
+  assert.equal(run.hypotheses[1].contradicting.length, 1);
+});
+
+test('an evidence-backed false alarm can be confirmed without a remediation or applied change', async t => {
+  const mock = provider();
+  const http = await fixture(t, { provider: { ...mock, async complete(args) {
+    const response = await mock.complete(args);
+    if (args.input.purpose === 'detect') return { ...response, value: { ...response.value, verdict: 'false_alarm' } };
+    if (args.input.purpose === 'diagnose') {
+      const value = response.value;
+      return { ...response, value: { ...value, detection: { ...value.detection, verdict: 'false_alarm' }, outcome: 'false_alarm' } };
+    }
+    assert.notEqual(args.input.purpose, 'recommend');
+    return response;
+  } } });
+  const { incident } = await (await http.post('/api/incidents', input)).json();
+  const { run, path } = await finish(http, incident);
+  assert.equal(run.diagnosis.outcome, 'false_alarm');
+  assert.equal(run.recommendation, null);
+  assert.equal(run.review.eligible, true);
+  const route = { tab: 'review', incidentId: incident.incidentId };
+  assert.match(incidentView(route, incident, run, [], [], '', ''), />Confirm false alarm</);
+  const session = await http.post('/api/review-session', {});
+  const cookie = session.headers.get('set-cookie').split(';')[0];
+  const decision = await http.post(path + '/decision', { decision: 'approved', reviewer: 'Engineer',
+    packageVersion: run.review.packageVersion, fingerprint: run.review.fingerprint }, { cookie });
+  assert.equal(decision.status, 200);
+  const saved = await (await http.get(path)).json();
+  assert.equal(saved.review.decision.appliedChanges, 0);
+  assert.match(incidentView(route, incident, saved, [], [], '', ''), />False alarm confirmed</);
 });
 
 test('a live source revision invalidates approval eligibility', async t => {
@@ -199,4 +266,160 @@ test('provider adapters use fixed destinations and mask evidence before returnin
   assert.equal((await gemini.complete({ instruction: 'Test', input: {}, schema: {},
     signal: AbortSignal.timeout(2000) })).usage.totalTokens, 4);
   assert.doesNotMatch(mask('password="test-value" \n user@example.test \n Bearer demo-credential'), /test-value|example.test|demo-credential/);
+});
+
+test('Gemini distinguishes transient service failures from quota and model errors', async () => {
+  for (const [status, code, retryable] of [
+    [503, 'MODEL_UNAVAILABLE', true], [429, 'MODEL_QUOTA', true], [404, 'MODEL_UNAVAILABLE', false],
+  ]) {
+    const gemini = geminiProvider({ GEMINI_API_KEY: 'test-key', GEMINI_MODEL: 'test-model' }, async () =>
+      Response.json({ error: { message: 'upstream details' } }, { status }));
+    await assert.rejects(gemini.complete({ instruction: 'Test', input: {}, schema: {}, signal: AbortSignal.timeout(2000) }), error => {
+      assert.equal(error.code, code);
+      assert.equal(error.retryable, retryable);
+      assert.match(error.message, new RegExp('HTTP ' + status));
+      assert.doesNotMatch(error.message, /upstream details/);
+      return true;
+    });
+  }
+});
+
+test('Gemini retries a rate-limited phase and stops if Retry-After exceeds the run budget', async () => {
+  for (const retryAfter of ['0', '600']) {
+    const events = [];
+    const purposes = [];
+    const mock = provider();
+    const gemini = geminiProvider({ GEMINI_API_KEY: 'test', GEMINI_MODEL: 'test-model' }, async (_, request) => {
+      const payload = JSON.parse(JSON.parse(request.body).contents[0].parts[0].text);
+      purposes.push(payload.purpose);
+      if (purposes.length === 1) return Response.json({}, { status: 429, headers: { 'retry-after': retryAfter } });
+      assert.equal(payload.retry, undefined);
+      const { value } = await mock.complete({ input: payload });
+      return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(value) }] } }] });
+    });
+    const pending = investigate({ incident: normalizeInput(input, false), run: { runId: 'retry-test' }, provider: gemini,
+      sonar: { ready: false }, timeout: 5000, emit: async (type, data) => events.push({ type, data }) });
+    if (retryAfter === '0') {
+      assert.equal((await pending).reviewEligible, true);
+      assert.deepEqual(purposes.slice(0, 2), ['detect', 'detect']);
+      assert.ok(events.some(event => event.type === 'model_waiting' && event.data.waitMs === 0));
+    } else {
+      await assert.rejects(pending, { code: 'MODEL_QUOTA' });
+      assert.deepEqual(purposes, ['detect']);
+      assert.ok(!events.some(event => event.type === 'model_waiting'));
+    }
+  }
+});
+
+test('redacts secrets in logs, structured files and outbound Gemini payloads while retaining numeric evidence', async () => {
+  const secrets = ['db-example', 'aws-example', 'url-example', 'xoxb-example-fake', 'json"example'];
+  const log = 'DB_PASSWORD=db-example aws_secret_access_key=aws-example https://example.test/?token=url-example&next=1 xoxb-example-fake at=1766887450000 rows=123456789012';
+  const json = JSON.stringify([{ at: '2026-12-28T02:04:10Z', DB_PASSWORD: secrets[4], rows: 123456789012 }], null, 2);
+  const incident = normalizeInput({ alert, files: [{ name: 'loader.log', content: log }, { name: 'changes.json', content: json }] }, false);
+  const masked = incident.files[0].content;
+  for (const secret of secrets.slice(0, 4)) assert.ok(!masked.includes(secret));
+  assert.match(masked, /at=1766887450000 rows=123456789012/);
+  assert.equal(mask(masked), masked);
+  assert.deepEqual(JSON.parse(incident.files[1].content), [{ at: '2026-12-28T02:04:10Z', DB_PASSWORD: '[MASKED:secret]', rows: 123456789012 }]);
+  const legacy = readObservations({ ...incident, files: [{ name: 'loader.log', kind: 'log', content: log }] }, 'search_logs');
+  assert.equal(legacy.observations[0].excerpt, masked);
+
+  const provider = geminiProvider({ GEMINI_API_KEY: 'test', GEMINI_MODEL: 'test-model' }, async (_, request) => {
+    const payload = JSON.parse(JSON.parse(request.body).contents[0].parts[0].text);
+    assert.equal(payload.log, masked);
+    assert.equal(payload.credentials.DB_PASSWORD, '[MASKED:secret]');
+    return Response.json({ candidates: [{ content: { parts: [{ text: '{}' }] } }] });
+  });
+  await provider.complete({ instruction: 'Test', input: { log, credentials: { DB_PASSWORD: secrets[4] } },
+    schema: {}, signal: AbortSignal.timeout(2000) });
+});
+
+test('late errors, warnings and nearby log entries outrank older noise even for broad searches', async () => {
+  const lines = Array.from({ length: 400 }, () => '2026-12-28T01:00:00Z INFO shipment healthy');
+  lines[299] = '2026-12-28T03:04:10Z ERROR shipment rejected';
+  lines[300] = '2026-12-28T03:04:11Z WARN shipment retry scheduled';
+  lines[301] = '2026-12-28T03:04:12Z INFO shipment failed validation';
+  const incident = normalizeInput({ ...input, files: input.files.map(file => file.name === 'loader.log'
+    ? { ...file, content: lines.join('\n') } : file) }, false);
+  for (const query of ['', 'shipment rejected']) {
+    const { status, observations } = readObservations(incident, 'search_logs', query);
+    assert.equal(status, 'truncated');
+    assert.equal(observations.length, 20);
+    assert.deepEqual(observations.slice(0, 3).map(item => item.locator), ['L300', 'L301', 'L302']);
+  }
+  const mock = provider();
+  const complete = async args => {
+    if (args.input.purpose === 'detect') {
+      assert.equal(args.input.evidence.find(record => record.kind === 'log').locator, 'L300');
+    }
+    return mock.complete(args);
+  };
+  await investigate({ incident, run: { runId: 'rank-test' }, provider: { ...mock, complete },
+    sonar: { ready: false }, emit: async () => {} });
+});
+
+test('common log timestamps are normalized to UTC and appear on the timeline', async () => {
+  const source = [
+    '2026-12-28 02:04:10 loader rejected',
+    '[2026-12-28 02:04:11,123] loader restarted',
+    '2026-12-28,02:04:12, loader validated',
+    '[2026-12-28T07:34:13+0530] loader retried',
+    '2026-12-28T02:04:14 loader finished',
+    '2026-02-30 02:04:15 malformed date',
+  ];
+  const started = normalizeInput({ alert: { ...alert, observedAt: '[2026-12-28 02:04:10]' }, files: [
+    ...input.files.filter(file => file.name !== 'loader.log'), { name: 'loader.log', content: source.join('\n') },
+  ] }, true);
+  assert.equal(started.alert.observedAt, '2026-12-28T02:04:10.000Z');
+  const timestamps = source.slice(0, 5).map((_, index) => '2026-12-28T02:04:' + (10 + index) + (index === 1 ? '.123Z' : '.000Z'));
+  const result = await investigate({ incident: started, run: { runId: 'timestamp-test' }, provider: provider(),
+    sonar: { ready: false }, emit: async () => {} });
+  assert.deepEqual(result.timeline.filter(item => item.kind === 'log').map(item => item.at), timestamps);
+  assert.equal(result.evidence.find(item => item.locator === 'L6').at, null);
+});
+
+test('pretty-printed JSON keeps changes with their own timestamps and JSONL keeps line locators', () => {
+  const changes = [
+    { previous: '2026-12-27T01:00:00Z', change: 'deployed mapping', at: '2026-12-28 02:04:10' },
+    { timestamp: '2026-12-28T02:05:00Z', change: 'reverted mapping', token: 'fake-credential' },
+  ];
+  const incident = normalizeInput({ alert, files: [
+    { name: 'changes.json', content: JSON.stringify(changes, null, 2) },
+    { name: 'deploy.jsonl', content: changes.map(item => JSON.stringify(item)).join('\n') },
+  ] }, false);
+  const { observations } = readObservations(incident, 'list_changes');
+  assert.deepEqual(observations.map(item => item.locator), ['$[0]', '$[1]', 'L1', 'L2']);
+  assert.deepEqual(observations.slice(0, 2).map(item => item.at), ['2026-12-28T02:04:10.000Z', '2026-12-28T02:05:00.000Z']);
+  assert.equal(JSON.parse(observations[0].excerpt).change, changes[0].change);
+  assert.equal(JSON.parse(observations[1].excerpt).token, '[MASKED:secret]');
+  assert.deepEqual(readObservations(incident, 'list_changes', 'reverted').observations.map(item => item.locator), ['$[1]', 'L2']);
+});
+
+test('evaluation preserves a failed trace and continues to export a real review package from the backend', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'triage-evaluation-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const outputDir = join(root, 'outputs');
+  const mock = provider();
+  const model = { ...mock, async complete(args) {
+    if (args.input.alert.resourceId === 'unavailable') throw Object.assign(Error('Gemini unavailable.'), { code: 'MODEL_UNAVAILABLE' });
+    return mock.complete(args);
+  } };
+  const expected = { verdict: 'real_incident', domain: 'schema_change', outcome: 'root_cause_found' };
+  const report = await evaluateRound2({ outputDir, provider: model, selected: [
+    { id: 'failure', input: { ...input, alert: { ...input.alert, resourceId: 'unavailable' } }, expected },
+    { id: 'success', input, expected },
+  ] });
+  assert.equal(report.executedCases, 2);
+  assert.equal(report.matchedLabels, 1);
+  assert.equal(report.failedRuns, 1);
+  const artifact = (id, name) => readFile(join(outputDir, id, name), 'utf8');
+  assert.match(await artifact('failure', 'trace.jsonl'), /"type":"run_failed"/);
+  assert.equal(JSON.parse(await artifact('failure', 'failure.json')).failure.code, 'MODEL_UNAVAILABLE');
+  await assert.rejects(artifact('failure', 'package.json'), { code: 'ENOENT' });
+  assert.match(await artifact('success', 'trace.jsonl'), /"type":"package_ready"/);
+  const pkg = JSON.parse(await artifact('success', 'package.json'));
+  assert.equal(pkg.safety.appliedChanges, 0);
+  assert.match(pkg.fingerprint, /^[a-f0-9]{64}$/);
+  assert.match(await artifact('success', 'package.md'), /Rollback/);
+  assert.deepEqual(JSON.parse(await readFile(join(outputDir, 'scores.json'), 'utf8')), report);
 });

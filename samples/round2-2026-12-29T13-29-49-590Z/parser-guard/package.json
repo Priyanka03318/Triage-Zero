@@ -1,0 +1,279 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-b1961f06-cff4-4ea5-8741-59e82515f923",
+  "incidentId": "inc-e7685c93-2fd1-4415-9a38-81d26fdb2fb0",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "code_defect",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "The event parser crashed due to a code defect where a null guard on an optional carrier field was removed in a recent release, causing an unhandled exception when attempting to read carrier.name on a null record.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "The event parser crashed while decoding records, leading to operational service disruption.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Parser crashed while decoding an optional field"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The event parser crashed due to a code defect where a null guard on an optional carrier field was removed in a recent release.",
+      "supporting": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Direct evidence from logs, changes, and code inspection confirms that the parser release removed the null guard and threw an exception when attempting to read carrier.name on a null record."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "event-parser",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "fcffd981a64837847a615fb8263609bcf472a41b466523ee4376caf032c3d977",
+      "excerpt": "Parser crashed while decoding an optional field",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:29:49.684Z"
+    },
+    {
+      "kind": "log",
+      "source": "parser.log",
+      "locator": "L1",
+      "resource": "event-parser",
+      "at": "2026-12-28T12:07:00.000Z",
+      "revision": "3504e5d9259e40d2b7e72504797e00141b58c2a69023e5f29c1529bd5fbca433",
+      "excerpt": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null",
+      "id": "E2",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:29:49.693Z"
+    },
+    {
+      "kind": "change",
+      "source": "changes.txt",
+      "locator": "L1",
+      "resource": "event-parser",
+      "at": "2026-12-28T12:04:00.000Z",
+      "revision": "6c19ea5b3d10deaf980f282ef6f6ed634bc4bee6e500d7d917dc66bdd11a5e80",
+      "excerpt": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field",
+      "id": "E3",
+      "callId": "T4",
+      "retrievedAt": "2026-12-29T13:29:49.703Z"
+    },
+    {
+      "kind": "code",
+      "source": "repo/parser.js",
+      "locator": "L1",
+      "resource": "event-parser",
+      "at": "2026-12-28T12:04:00.000Z",
+      "revision": "cb0a3961905f4ba66a4849b4db19f42b8078669fd5fe54d068d0948acdb9a18f",
+      "excerpt": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard",
+      "id": "E4",
+      "callId": "T8",
+      "retrievedAt": "2026-12-29T13:29:49.725Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:04:00.000Z",
+      "kind": "change",
+      "label": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:04:00.000Z",
+      "kind": "code",
+      "label": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:07:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Parser crashed while decoding an optional field",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "ok",
+    "get_metrics": "unavailable",
+    "list_changes": "ok",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "ok"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "A recent code release removed the null guard for an optional carrier field, causing the parser to throw an unhandled exception when it attempted to dereference carrier.name on a record where carrier is null.",
+    "component": "event-parser",
+    "mechanism": {
+      "statement": "A recent code release removed the null guard for an optional carrier field, causing the parser to throw an unhandled exception when it attempted to dereference carrier.name on a record where carrier is null.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "A parser release removed the null guard on the optional carrier field.",
+        "citations": [
+          {
+            "evidenceId": "E3",
+            "quote": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field"
+          },
+          {
+            "evidenceId": "E4",
+            "quote": "2026-12-28T12:04:00Z Release dereferences optional carrier.name without the former guard"
+          }
+        ]
+      },
+      {
+        "statement": "The event-parser encountered a record with carrier=null and threw an exception while trying to read carrier.name.",
+        "citations": [
+          {
+            "evidenceId": "E2",
+            "quote": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 75,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "The event parser crashed due to a code defect where the null guard on an optional carrier field was removed in a recent release, leading to an unhandled exception when attempting to read carrier.name on a null record.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:04:00Z Parser release removed null guard on optional carrier field"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:07:00Z event-parser throws while reading carrier.name on a record with carrier=null"
+        }
+      ]
+    },
+    "proposedChange": "Restore the null guard on the optional carrier field in the parser codebase to safely handle records where carrier is null before attempting to access carrier.name.",
+    "impact": "Resolves the parser crash and prevents unhandled exceptions when processing records containing a null carrier field.",
+    "risks": [
+      "Potential regression if other optional nested fields were simultaneously modified or mishandled in the same release.",
+      "Brief downtime during the deployment of the patch."
+    ],
+    "validation": [
+      "Deploy the patched parser version to a staging environment.",
+      "Send synthetic test payloads containing carrier=null and verify that the parser successfully processes them without throwing an exception."
+    ],
+    "rollback": [
+      "Revert the patch and roll back to the previous faulty release if secondary issues arise, though this would reintroduce the crash."
+    ],
+    "alternatives": [
+      "Implement optional chaining or try-catch block around the carrier field decoding logic to gracefully handle missing or null carrier structures."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_490c4a10-31f8-45f3-b82f-9b36fbc9469c",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 7,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 14896
+  },
+  "fingerprint": "081b29b9c2098b5a7c74b0419bb502ff0869629411d9f58a5f0a5ef1dac6ca60"
+}

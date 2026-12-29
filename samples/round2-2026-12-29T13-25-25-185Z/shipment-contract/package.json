@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-92aa6b14-46d8-44d7-bb7d-7f04f46c565b",
+  "incidentId": "inc-9149aef9-9c83-47bc-ac4a-512e66be3369",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "schema_change",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "The shipment loader began rejecting records after a schema modification changed the 'status' field from a string to an object, causing a type mismatch.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object"
+        },
+        {
+          "evidenceId": "E5",
+          "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "The loader rejects increased by 250 records following the schema change, resulting in operational processing failures for shipment data.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication"
+        },
+        {
+          "evidenceId": "E1",
+          "quote": "Shipment loader reports rejected records"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The shipment loader is rejecting records because the upstream source changed the 'status' field from a string to an object, causing a type mismatch against the loader's expected schema.",
+      "supporting": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object"
+        },
+        {
+          "evidenceId": "E5",
+          "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Direct log, metric, and schema history evidence confirm that the upstream source modified the data type of the status field, leading to validation rejections in the shipment loader."
+    },
+    {
+      "id": "H2",
+      "statement": "The shipment loader itself was updated independently to reject object-type status fields due to a bug in its validation logic.",
+      "supporting": [],
+      "contradicting": [
+        {
+          "evidenceId": "E5",
+          "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:00:00Z status was a string"
+        }
+      ],
+      "status": "ruled_out",
+      "rationale": "Schema history explicitly proves that the source changed the status field from string to object right before rejections spiked, ruling out an independent loader-side validation code modification."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "shipment-loader",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "a1beaf3e3775ee219a8a6b30d6112f7452e822c47f2978cbb127cb97c0915ec9",
+      "excerpt": "Shipment loader reports rejected records",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:25:52.491Z"
+    },
+    {
+      "kind": "log",
+      "source": "loader.log",
+      "locator": "L1",
+      "resource": "shipment-loader",
+      "at": "2026-12-28T12:10:00.000Z",
+      "revision": "a26f699662d0606522c376f9fc18fe0c5eb7b0e5ae5456265e224815e0c9a0e1",
+      "excerpt": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object",
+      "id": "E2",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:25:52.503Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "shipment-loader",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "507d428d4b8afbc07d69992035725adecaa58dfdc3d856e78f16b5213aee81f4",
+      "excerpt": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication",
+      "id": "E3",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:25:52.512Z"
+    },
+    {
+      "kind": "schema",
+      "source": "schema-history.txt",
+      "locator": "L1",
+      "resource": "shipment-loader",
+      "at": "2026-12-28T12:00:00.000Z",
+      "revision": "e9043374993ab00f24ecfd4752e961afd3e2498290d84703117f1f92216274bc",
+      "excerpt": "2026-12-28T12:00:00Z status was a string",
+      "id": "E4",
+      "callId": "T5",
+      "retrievedAt": "2026-12-29T13:25:52.526Z"
+    },
+    {
+      "kind": "schema",
+      "source": "schema-history.txt",
+      "locator": "L2",
+      "resource": "shipment-loader",
+      "at": "2026-12-28T12:05:00.000Z",
+      "revision": "e9043374993ab00f24ecfd4752e961afd3e2498290d84703117f1f92216274bc",
+      "excerpt": "2026-12-28T12:05:00Z source changed status from string to object",
+      "id": "E5",
+      "callId": "T5",
+      "retrievedAt": "2026-12-29T13:25:52.529Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:00:00.000Z",
+      "kind": "schema",
+      "label": "2026-12-28T12:00:00Z status was a string",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:05:00.000Z",
+      "kind": "schema",
+      "label": "2026-12-28T12:05:00Z source changed status from string to object",
+      "evidenceId": "E5"
+    },
+    {
+      "at": "2026-12-28T12:10:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Shipment loader reports rejected records",
+      "evidenceId": "E1"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication",
+      "evidenceId": "E3"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "ok",
+    "get_metrics": "ok",
+    "list_changes": "unavailable",
+    "get_schema_versions": "ok",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "An upstream schema change modified the 'status' data type from a string to an object, causing the shipment loader to reject incoming records due to a type mismatch.",
+    "component": "shipment-loader",
+    "mechanism": {
+      "statement": "An upstream schema change modified the 'status' data type from a string to an object, causing the shipment loader to reject incoming records due to a type mismatch.",
+      "citations": [
+        {
+          "evidenceId": "E5",
+          "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "The upstream source schema was modified, changing the 'status' field type from string to object.",
+        "citations": [
+          {
+            "evidenceId": "E5",
+            "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+          }
+        ]
+      },
+      {
+        "statement": "The shipment loader encountered incoming records where the status field was an object instead of the expected string.",
+        "citations": [
+          {
+            "evidenceId": "E2",
+            "quote": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object"
+          }
+        ]
+      },
+      {
+        "statement": "The loader rejected the invalid records, causing an increase in loader rejects and triggering an operational alert.",
+        "citations": [
+          {
+            "evidenceId": "E3",
+            "quote": "2026-12-28T12:15:00Z loader rejects rose from 0 to 250 after schema publication"
+          },
+          {
+            "evidenceId": "E1",
+            "quote": "Shipment loader reports rejected records"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 85,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        },
+        {
+          "code": "tested_rival",
+          "points": 10
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "The shipment loader began rejecting records after an upstream schema change modified the 'status' field from a string to an object.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z shipment-loader rejected status: expected string, got object"
+        },
+        {
+          "evidenceId": "E5",
+          "quote": "2026-12-28T12:05:00Z source changed status from string to object"
+        }
+      ]
+    },
+    "proposedChange": "Update the shipment loader schema definition and data ingestion logic to accept the new object structure for the 'status' field, or coordinate with the upstream source team to revert the schema change if it was unintentional.",
+    "impact": "Resolves record rejections, restores normal operational ingestion for shipment data, and ensures incoming records comply with the expected schema.",
+    "risks": [
+      "Downstream analytics or storage systems expecting the 'status' field to be a string may break if the object format is ingested without corresponding updates.",
+      "Reverting the upstream change might disrupt any producers that have already adapted to the new object status type."
+    ],
+    "validation": [
+      "Verify that the shipment loader successfully ingests incoming records without validation errors.",
+      "Confirm that the loader rejects metric drops back to zero.",
+      "Check downstream tables to ensure the status field is populated correctly."
+    ],
+    "rollback": [
+      "Revert the shipment loader configuration or code change back to expecting a string type if the upstream source reverts its change.",
+      "Reprocess any quarantined or dead-lettered records once the correct schema is enforced."
+    ],
+    "alternatives": [
+      "Implement a transformation layer in the ingestion pipeline to coerce the incoming object status into a string representation if downstream consumers strictly require a string.",
+      "Maintain the schema mismatch while requesting the upstream source to fix their data publication."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_8c862b21-0489-4f93-a791-5c60ff0b8968",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 14642
+  },
+  "fingerprint": "958bd2e19a7d192d225899f9520270bae3f13afdde55fee0eb7885c4d1ad7fc4"
+}

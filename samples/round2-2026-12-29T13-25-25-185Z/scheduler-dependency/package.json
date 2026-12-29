@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-a7a268c2-738e-4102-b005-674bd1240fea",
+  "incidentId": "inc-ca73f8ce-2c42-4d06-8908-d71afe1f7fda",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "pipeline_failure",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "The scheduled invoice build pipeline failed to start because it was blocked waiting for the upstream dependency 'invoice-import', which failed due to partition readiness issues.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:12:00Z invoice-mart blocked while waiting for invoice-import"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:02:00Z invoice-import failed partition readiness"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:00:00Z invoice-mart requires successful invoice-import for the same partition"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "Scheduled invoice build did not start, halting the dependent invoice-mart pipeline execution.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Scheduled invoice build did not start"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:12:00Z invoice-mart blocked while waiting for invoice-import"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The invoice-import pipeline failed partition readiness due to missing source data files.",
+      "supporting": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:02:00Z invoice-import failed partition readiness"
+        }
+      ],
+      "contradicting": [],
+      "status": "open",
+      "rationale": "Upstream dependency failed partition readiness. Detailed run history for invoice-import is needed to confirm the specific missing partition or error details."
+    },
+    {
+      "id": "H2",
+      "statement": "The partition readiness check for invoice-import failed due to a misconfigured schedule or partition criteria change rather than missing data.",
+      "supporting": [],
+      "contradicting": [],
+      "status": "open",
+      "rationale": "Evidence is incomplete."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "invoice-mart",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "af0f67b5d4cd8ee583035f8fb7426f247669f3b9c7b979f1310127168aeab662",
+      "excerpt": "Scheduled invoice build did not start",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:25:25.285Z"
+    },
+    {
+      "kind": "run",
+      "source": "runs.log",
+      "locator": "L2",
+      "resource": "invoice-mart",
+      "at": "2026-12-28T12:12:00.000Z",
+      "revision": "0a133ee1e275e5f17f1661d773834a8362a4a8a763bb257b989a7abcb6659249",
+      "excerpt": "2026-12-28T12:12:00Z invoice-mart blocked while waiting for invoice-import",
+      "id": "E2",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:25:25.290Z"
+    },
+    {
+      "kind": "run",
+      "source": "runs.log",
+      "locator": "L1",
+      "resource": "invoice-mart",
+      "at": "2026-12-28T12:02:00.000Z",
+      "revision": "0a133ee1e275e5f17f1661d773834a8362a4a8a763bb257b989a7abcb6659249",
+      "excerpt": "2026-12-28T12:02:00Z invoice-import failed partition readiness",
+      "id": "E3",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:25:25.293Z"
+    },
+    {
+      "kind": "run",
+      "source": "scheduler-config.txt",
+      "locator": "L1",
+      "resource": "invoice-mart",
+      "at": "2026-12-28T12:00:00.000Z",
+      "revision": "88bf0219dae7f1e2b44e2f5ca4302810a22010113c18e9cbc8dac3365b9339a0",
+      "excerpt": "2026-12-28T12:00:00Z invoice-mart requires successful invoice-import for the same partition",
+      "id": "E4",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:25:25.294Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:00:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:00:00Z invoice-mart requires successful invoice-import for the same partition",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:02:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:02:00Z invoice-import failed partition readiness",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:12:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:12:00Z invoice-mart blocked while waiting for invoice-import",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Scheduled invoice build did not start",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "ok",
+    "search_logs": "unavailable",
+    "get_metrics": "unavailable",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "inconclusive",
+    "headline": "Cause remains inconclusive",
+    "component": null,
+    "mechanism": null,
+    "causalChain": [],
+    "confidence": {
+      "score": 40,
+      "level": "low",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        }
+      ],
+      "cap": 44
+    },
+    "missingEvidence": [
+      "Detailed run history or logs for invoice-import explaining why partition readiness failed",
+      "Source data availability logs for the target partition"
+    ]
+  },
+  "recommendation": null,
+  "omegaRunId": "workflow_run_02a2e502-b518-48e5-a3bf-1679c96bf6d8",
+  "reviewEligible": false,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 11,
+    "toolCalls": 9,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 27045
+  },
+  "fingerprint": "b04dcc46081767e4482e3d53f17d02d262b2ac3c6ad435e2441083f4081d92cb"
+}

@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-e4a0a6ac-eec9-4113-96fb-ee02a4f8be47",
+  "incidentId": "inc-866c40c3-a596-4ebc-a714-992692a8136a",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "api_dependency",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "Increasing the tracking worker concurrency from 2 to 30 caused requests to exceed the partner's rate limit, resulting in 429 errors and causing tracking updates to fall behind.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "Tracking worker concurrency raised from 2 to 30"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "Partner response 429 rate limit exceeded; Retry-After: 30"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Accepted requests plateaued at the partner limit after concurrency change"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "Tracking updates are falling behind under load due to hitting external partner rate limits.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Tracking updates fall behind under load"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Increasing tracking worker concurrency from 2 to 30 caused requests to exceed the partner rate limit, resulting in 429 responses and delaying updates.",
+      "supporting": [
+        {
+          "evidenceId": "E4",
+          "quote": "Tracking worker concurrency raised from 2 to 30"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "Partner response 429 rate limit exceeded; Retry-After: 30"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Accepted requests plateaued at the partner limit after concurrency change"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Directly supported by the change log showing increased worker concurrency and subsequent API log 429 rate limit errors."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "tracking-sync",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "5791f6886bdb413b7c2c1e0a22979e1a884ec4deefed2d08dcf1d81018918d3f",
+      "excerpt": "Tracking updates fall behind under load",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:27:34.503Z"
+    },
+    {
+      "kind": "log",
+      "source": "api.log",
+      "locator": "L1",
+      "resource": "tracking-sync",
+      "at": "2026-12-28T12:06:00.000Z",
+      "revision": "006a278610c1d55b0d13c7cbeba06ec191c4a95aacdc8001a7bf02945c9887bf",
+      "excerpt": "2026-12-28T12:06:00Z Partner response 429 rate limit exceeded; Retry-After: 30",
+      "id": "E2",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:27:34.516Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "tracking-sync",
+      "at": "2026-12-28T12:08:00.000Z",
+      "revision": "1f230b0cd888543c31d8f386b7f5b4c78853d6a52fbfe454e099f229fa5e9197",
+      "excerpt": "2026-12-28T12:08:00Z Accepted requests plateaued at the partner limit after concurrency change",
+      "id": "E3",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:27:34.528Z"
+    },
+    {
+      "kind": "change",
+      "source": "changes.txt",
+      "locator": "L1",
+      "resource": "tracking-sync",
+      "at": "2026-12-28T12:02:00.000Z",
+      "revision": "632c54335a374fbf53b77d6932e82479481e21eb3cca9d292b8b8a844c8a770b",
+      "excerpt": "2026-12-28T12:02:00Z Tracking worker concurrency raised from 2 to 30",
+      "id": "E4",
+      "callId": "T4",
+      "retrievedAt": "2026-12-29T13:27:34.537Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:02:00.000Z",
+      "kind": "change",
+      "label": "2026-12-28T12:02:00Z Tracking worker concurrency raised from 2 to 30",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:06:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:06:00Z Partner response 429 rate limit exceeded; Retry-After: 30",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:08:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:08:00Z Accepted requests plateaued at the partner limit after concurrency change",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Tracking updates fall behind under load",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "ok",
+    "get_metrics": "ok",
+    "list_changes": "ok",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "The increase in worker concurrency dramatically amplified request volume, breaching the external API rate limit and triggering 429 status codes, which forced retries and delayed tracking synchronization.",
+    "component": null,
+    "mechanism": {
+      "statement": "The increase in worker concurrency dramatically amplified request volume, breaching the external API rate limit and triggering 429 status codes, which forced retries and delayed tracking synchronization.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "Tracking worker concurrency raised from 2 to 30"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "Partner response 429 rate limit exceeded; Retry-After: 30"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Accepted requests plateaued at the partner limit after concurrency change"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "Tracking worker concurrency was increased from 2 to 30.",
+        "citations": [
+          {
+            "evidenceId": "E4",
+            "quote": "Tracking worker concurrency raised from 2 to 30"
+          }
+        ]
+      },
+      {
+        "statement": "The higher request rate exceeded the external partner's capacity, resulting in rate limit violations and 429 responses.",
+        "citations": [
+          {
+            "evidenceId": "E2",
+            "quote": "Partner response 429 rate limit exceeded; Retry-After: 30"
+          },
+          {
+            "evidenceId": "E3",
+            "quote": "Accepted requests plateaued at the partner limit after concurrency change"
+          }
+        ]
+      },
+      {
+        "statement": "Tracking updates fell behind as requests were throttled and delayed.",
+        "citations": [
+          {
+            "evidenceId": "E1",
+            "quote": "Tracking updates fall behind under load"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 75,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "Increasing the tracking worker concurrency from 2 to 30 caused requests to exceed the partner's rate limit, resulting in 429 errors and causing tracking updates to fall behind.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "Tracking worker concurrency raised from 2 to 30"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "Partner response 429 rate limit exceeded; Retry-After: 30"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Accepted requests plateaued at the partner limit after concurrency change"
+        }
+      ]
+    },
+    "proposedChange": "Revert the tracking worker concurrency setting from 30 back to 2, or implement a rate limiter on the worker pool matching the external partner's allowed throughput.",
+    "impact": "Restores normal synchronization speed by eliminating 429 rate limit errors and unnecessary retry delays.",
+    "risks": [
+      "Reverting concurrency back to 2 may reduce the maximum possible throughput if the partner has since increased their rate limit.",
+      "Implementing local rate limiting requires additional configuration and testing."
+    ],
+    "validation": [
+      "Monitor API logs to confirm the absence of 429 rate limit errors.",
+      "Verify that tracking synchronization lag metrics return to baseline levels."
+    ],
+    "rollback": [
+      "Re-apply the higher concurrency setting of 30 if the partner confirms an increased rate limit capacity."
+    ],
+    "alternatives": [
+      "Negotiate a higher rate limit quota with the external partner.",
+      "Implement token-bucket rate limiting directly within the tracking worker application logic."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_bca32de5-fdc0-46d6-bd5c-163b7eefd916",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 6,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 22612
+  },
+  "fingerprint": "961146ec5b416abd34237e95cae529d5bb2440cd1a7083168f8351e8dcec3f46"
+}

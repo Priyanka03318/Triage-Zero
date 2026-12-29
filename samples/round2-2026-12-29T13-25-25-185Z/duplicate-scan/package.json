@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-3fda5275-fbcc-4002-a9b5-49b98d5063bc",
+  "incidentId": "inc-ee92e0b6-e4ce-43a0-9429-ef298ff2850e",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "data_quality",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "An upstream producer redelivered an already acknowledged partition, causing duplicate event identifiers to increase which led to shipment scan totals exceeding the baseline.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "Producer redelivered an already acknowledged partition"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "Shipment scan totals exceeded baseline due to 4800 duplicate event identifiers introduced during upstream delivery.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Shipment scan totals exceeded baseline"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "An upstream producer redelivered an already acknowledged partition, introducing 4800 duplicate event identifiers that caused shipment scan totals to exceed the baseline.",
+      "supporting": [
+        {
+          "evidenceId": "E3",
+          "quote": "Producer redelivered an already acknowledged partition"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+        },
+        {
+          "evidenceId": "E1",
+          "quote": "Shipment scan totals exceeded baseline"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Direct evidence from producer logs (E3) and quality metrics (E4) demonstrates that upstream partition redelivery caused duplicate events, directly explaining the baseline exceedance (E1)."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "scan-rollup",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "dd469b6a0847302c293e620cdf75fd29d0da533d9e31769eb907cbd228c93042",
+      "excerpt": "Shipment scan totals exceeded baseline",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:27:57.496Z"
+    },
+    {
+      "kind": "run",
+      "source": "run-history.log",
+      "locator": "L1",
+      "resource": "scan-rollup",
+      "at": "2026-12-28T12:10:00.000Z",
+      "revision": "37d1bb9beb55dbab9a80f3c3e31c94d83068ac8a497f68030308e631616c8aae",
+      "excerpt": "2026-12-28T12:10:00Z scan-rollup completed normally; no failed or skipped jobs",
+      "id": "E2",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:27:57.503Z"
+    },
+    {
+      "kind": "log",
+      "source": "producer.log",
+      "locator": "L1",
+      "resource": "scan-rollup",
+      "at": "2026-12-28T12:04:00.000Z",
+      "revision": "316f51cda279556fc76f9c45a52df4ce5b0037794858202b62a7ca4ce82d6d94",
+      "excerpt": "2026-12-28T12:04:00Z Producer redelivered an already acknowledged partition",
+      "id": "E3",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:27:57.508Z"
+    },
+    {
+      "kind": "metric",
+      "source": "quality-metrics.csv",
+      "locator": "L1",
+      "resource": "scan-rollup",
+      "at": "2026-12-28T12:05:00.000Z",
+      "revision": "0ec20cd5c5ce8ce29e18b8c99845f5fbf94ef00931b8ed7bf49acca92417c525",
+      "excerpt": "2026-12-28T12:05:00Z Duplicate event identifiers increased from 0 to 4800 after upstream delivery",
+      "id": "E4",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:27:57.513Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:04:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:04:00Z Producer redelivered an already acknowledged partition",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:05:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:05:00Z Duplicate event identifiers increased from 0 to 4800 after upstream delivery",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:10:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:10:00Z scan-rollup completed normally; no failed or skipped jobs",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Shipment scan totals exceeded baseline",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "ok",
+    "search_logs": "ok",
+    "get_metrics": "ok",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "The upstream producer redelivered an acknowledged partition, which injected 4800 duplicate event identifiers into the scan rollup pipeline, directly inflating the shipment scan totals above baseline.",
+    "component": null,
+    "mechanism": {
+      "statement": "The upstream producer redelivered an acknowledged partition, which injected 4800 duplicate event identifiers into the scan rollup pipeline, directly inflating the shipment scan totals above baseline.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "Producer redelivered an already acknowledged partition"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "An upstream producer redelivered an already acknowledged partition.",
+        "citations": [
+          {
+            "evidenceId": "E3",
+            "quote": "Producer redelivered an already acknowledged partition"
+          }
+        ]
+      },
+      {
+        "statement": "Duplicate event identifiers increased from 0 to 4800 after the upstream delivery.",
+        "citations": [
+          {
+            "evidenceId": "E4",
+            "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+          }
+        ]
+      },
+      {
+        "statement": "Shipment scan totals exceeded baseline due to the duplicate events.",
+        "citations": [
+          {
+            "evidenceId": "E1",
+            "quote": "Shipment scan totals exceeded baseline"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 75,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "An upstream producer redelivered an already acknowledged partition, introducing 4800 duplicate event identifiers that caused shipment scan totals to exceed the baseline.",
+      "citations": [
+        {
+          "evidenceId": "E3",
+          "quote": "Producer redelivered an already acknowledged partition"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Duplicate event identifiers increased from 0 to 4800 after upstream delivery"
+        },
+        {
+          "evidenceId": "E1",
+          "quote": "Shipment scan totals exceeded baseline"
+        }
+      ]
+    },
+    "proposedChange": "Propose bounded read-only inspection of the scan-rollup pipeline ingestion logic to verify if deduplication keys are correctly enforced on event identifiers.",
+    "impact": "Identifies the exact ingestion vulnerability allowing duplicate events to pass through and inflate shipment scan metrics.",
+    "risks": [
+      "Read-only queries might temporarily utilize system resources.",
+      "Without list_changes access, pipeline configuration history cannot be verified directly."
+    ],
+    "validation": [
+      "Verify deduplication logic against incoming event streams.",
+      "Confirm metric baseline recovery after ingestion filtering is verified."
+    ],
+    "rollback": [
+      "Not applicable as this is a read-only advisory proposal."
+    ],
+    "alternatives": [
+      "Implement an upstream fix at the producer level to prevent redelivery of acknowledged partitions.",
+      "Add a downstream deduplication stage in the scan-rollup pipeline based on event identifiers."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_fb4a4b4b-148d-4efc-acad-260e2d901a5c",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 6,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 22836
+  },
+  "fingerprint": "8bed344c324fc02fd516ded4a814071862ae097702422f18c0670be632d979a3"
+}

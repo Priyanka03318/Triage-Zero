@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-7556680d-8cb0-4a57-acfe-8d9fc7990baf",
+  "incidentId": "inc-9c30be69-ed77-478d-9b7d-1b3348de5117",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "false_alarm",
+    "domain": "infra_config_change",
+    "severity": "NONE",
+    "rationale": {
+      "statement": "The staging worker saturation was an expected result of an approved scheduled isolated staging load test, and the staging environment normalized immediately after the test ended.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:01:00Z Scheduled isolated staging load test approved for this window"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z Staging saturated as expected; production error rate and latency nominal"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:14:00Z Staging normalized when test ended"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "There was no negative impact on production systems, and staging normalized once the test concluded.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "production error rate and latency nominal"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Staging normalized when test ended"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Staging worker saturation was caused by a scheduled isolated staging load test.",
+      "supporting": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:01:00Z Scheduled isolated staging load test approved for this window"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z Staging saturated as expected; production error rate and latency nominal"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:14:00Z Staging normalized when test ended"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "The staging worker saturation directly aligns with the scheduled load test window and normalized immediately upon test completion."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "staging-worker",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "d11334f69958778f77b1b662e9d2368dba0a1a9ceba1efe7ab98e7c25d330b04",
+      "excerpt": "Staging worker saturated",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:28:25.886Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "staging-worker",
+      "at": "2026-12-28T12:10:00.000Z",
+      "revision": "175ac505b304f6f4d293667dbda5e02a35b306fb2fb3e82194142c0bd7bd7b08",
+      "excerpt": "2026-12-28T12:10:00Z Staging saturated as expected; production error rate and latency nominal",
+      "id": "E2",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:28:25.905Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L2",
+      "resource": "staging-worker",
+      "at": "2026-12-28T12:14:00.000Z",
+      "revision": "175ac505b304f6f4d293667dbda5e02a35b306fb2fb3e82194142c0bd7bd7b08",
+      "excerpt": "2026-12-28T12:14:00Z Staging normalized when test ended",
+      "id": "E3",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:28:25.907Z"
+    },
+    {
+      "kind": "change",
+      "source": "changes.txt",
+      "locator": "L1",
+      "resource": "staging-worker",
+      "at": "2026-12-28T12:01:00.000Z",
+      "revision": "dcfb2144f1a0199a4c787c57a7fc40cdea3b79eb33f612e10d2eb5161cb0e1e8",
+      "excerpt": "2026-12-28T12:01:00Z Scheduled isolated staging load test approved for this window",
+      "id": "E4",
+      "callId": "T4",
+      "retrievedAt": "2026-12-29T13:28:25.916Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:01:00.000Z",
+      "kind": "change",
+      "label": "2026-12-28T12:01:00Z Scheduled isolated staging load test approved for this window",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:10:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:10:00Z Staging saturated as expected; production error rate and latency nominal",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:14:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:14:00Z Staging normalized when test ended",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Staging worker saturated",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "unavailable",
+    "get_metrics": "ok",
+    "list_changes": "ok",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "false_alarm",
+    "headline": "A scheduled isolated staging load test deliberately saturated the staging worker as part of testing operations, which self-resolved when the test ended.",
+    "component": null,
+    "mechanism": {
+      "statement": "A scheduled isolated staging load test deliberately saturated the staging worker as part of testing operations, which self-resolved when the test ended.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:01:00Z Scheduled isolated staging load test approved for this window"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:10:00Z Staging saturated as expected; production error rate and latency nominal"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:14:00Z Staging normalized when test ended"
+        }
+      ]
+    },
+    "causalChain": [],
+    "confidence": {
+      "score": 75,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": null,
+  "omegaRunId": "workflow_run_5f14e59e-57d7-496a-b2e4-190a41dbe9f9",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": 2384,
+    "cachedInputTokens": null,
+    "outputTokens": 1486,
+    "totalTokens": 3870,
+    "modelCalls": 3,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 8360
+  },
+  "fingerprint": "b8a159fba9ef1e179f9cf1a0d86b888eeec1b39ff84e2ebc7115a4e9e354984e"
+}

@@ -1,0 +1,319 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-2778920a-7a96-4bd2-bca9-43c4d6ed2a0d",
+  "incidentId": "inc-738d44e8-71c5-48eb-bdba-d81e79516063",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "infra_config_change",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "The parcel lookup service experienced elevated 503 errors due to database connection exhaustion caused by a recent configuration reduction in max database connections.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Parcel lookup returns elevated 503 errors"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "Users experienced service disruptions and failed parcel lookup requests resulting in 503 Service Unavailable errors.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Parcel lookup returns elevated 503 errors"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The parcel lookup service experienced elevated 503 errors due to database connection exhaustion caused by a configuration reduction in max database connections from 50 to 5.",
+      "supporting": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Direct configuration history and metrics confirm that reducing the maximum database connection pool size from 50 to 5 exhausted available connections and caused timeouts resulting in 503 errors."
+    },
+    {
+      "id": "H2",
+      "statement": "The 503 errors were caused by an upstream network routing failure or database outage rather than local connection pool exhaustion.",
+      "supporting": [],
+      "contradicting": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged"
+        }
+      ],
+      "status": "ruled_out",
+      "rationale": "Metrics explicitly state that the network baseline was unchanged and active connections reached the restricted maximum of 5 with a queued request backlog, contradicting an external network or complete database outage."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "parcel-lookup",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "29b92ab09d3cfcbf92201897058b07757c69065b4519805c28d72aeb3261d8c3",
+      "excerpt": "Parcel lookup returns elevated 503 errors",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:27:16.163Z"
+    },
+    {
+      "kind": "history",
+      "source": "config-history.txt",
+      "locator": "L1",
+      "resource": "parcel-lookup",
+      "at": "2026-12-28T12:03:00.000Z",
+      "revision": "cab8f76d23ad72622f577f4e8ac6fd6ca398c115999f608bd3c72c0fc9839005",
+      "excerpt": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5",
+      "id": "E2",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:27:16.168Z"
+    },
+    {
+      "kind": "log",
+      "source": "service.log",
+      "locator": "L1",
+      "resource": "parcel-lookup",
+      "at": "2026-12-28T12:10:00.000Z",
+      "revision": "d260e5674f527c8b41258bcab12b2a8762ec4f3dc1a3abc179a3afa33957d73f",
+      "excerpt": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503",
+      "id": "E3",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:27:16.173Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "parcel-lookup",
+      "at": "2026-12-28T12:07:00.000Z",
+      "revision": "333ca7d4e2cadac909d2466ac2ffd23a6d88836eb7bd9082d238f3d3a97245cb",
+      "excerpt": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged",
+      "id": "E4",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:27:16.177Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:03:00.000Z",
+      "kind": "history",
+      "label": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:07:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:10:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Parcel lookup returns elevated 503 errors",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "ok",
+    "search_logs": "ok",
+    "get_metrics": "ok",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "Reducing the maximum database connection pool size from 50 to 5 restricted available connections, causing incoming requests to queue, time out, and return 503 errors.",
+    "component": "parcel-lookup",
+    "mechanism": {
+      "statement": "Reducing the maximum database connection pool size from 50 to 5 restricted available connections, causing incoming requests to queue, time out, and return 503 errors.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "The maximum database connections for the parcel lookup service were reduced from 50 to 5.",
+        "citations": [
+          {
+            "evidenceId": "E2",
+            "quote": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5"
+          }
+        ]
+      },
+      {
+        "statement": "The connection pool reached its new maximum capacity with active connections at 5 and a large request queue, while network baselines remained unchanged.",
+        "citations": [
+          {
+            "evidenceId": "E4",
+            "quote": "2026-12-28T12:07:00Z database pool active=5 maximum=5 queue=120 network baseline unchanged"
+          }
+        ]
+      },
+      {
+        "statement": "Incoming requests timed out while waiting for a database connection, leading to 503 errors and alert generation.",
+        "citations": [
+          {
+            "evidenceId": "E1",
+            "quote": "Parcel lookup returns elevated 503 errors"
+          },
+          {
+            "evidenceId": "E3",
+            "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 85,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        },
+        {
+          "code": "tested_rival",
+          "points": 10
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "The parcel lookup service experienced elevated 503 errors because a configuration change reduced the maximum database connections from 50 to 5, leading to connection exhaustion, queue buildup, and request timeouts.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "Parcel lookup returns elevated 503 errors"
+        },
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:03:00Z parcel-lookup max database connections changed from 50 to 5"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:10:00Z DB connection wait timed out; request returned 503"
+        }
+      ]
+    },
+    "proposedChange": "Revert the maximum database connection pool size configuration for the parcel lookup service from 5 back to the previous stable value of 50.",
+    "impact": "Restores the connection pool capacity to pre-incident levels, eliminating connection wait timeouts and resolving elevated 503 errors for parcel lookup requests.",
+    "risks": [
+      "Increased database connection load if the database server's max_connections limit is approached by other concurrent services.",
+      "Potential resource contention on the database instance if traffic volume spikes simultaneously."
+    ],
+    "validation": [
+      "Monitor parcel lookup service logs to verify that 503 errors have ceased.",
+      "Inspect database connection pool metrics to ensure active connections scale appropriately past 5 without queuing.",
+      "Run smoke tests against the parcel lookup endpoint to confirm successful responses."
+    ],
+    "rollback": [
+      "If database resource usage spikes critically, reduce the maximum connection pool size iteratively (e.g., to 25) while investigating alternative scaling strategies."
+    ],
+    "alternatives": [
+      "Incrementally scale the maximum database connections to an intermediate value (e.g., 20 or 25) while monitoring database health metrics.",
+      "Optimize query performance to reduce the duration that each database connection is held, lowering overall pool pressure."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_78508961-80c3-4b94-b4b7-30aa0cd61dce",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": 4541,
+    "cachedInputTokens": null,
+    "outputTokens": 2332,
+    "totalTokens": 6873,
+    "modelCalls": 4,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 18246
+  },
+  "fingerprint": "f4a1785775072aefb8d0ec690f487275723ad6098a104a540c7aa5a62b12e2ca"
+}

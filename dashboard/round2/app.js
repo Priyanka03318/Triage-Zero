@@ -1,5 +1,5 @@
 import { request, sampleIncident } from './api.js';
-import { e, inbox, incidentLink, incidentView, label, reportView, sourcesView, tabs, time, workflowPicker } from './views.js';
+import { approvalLabel, e, inbox, incidentLink, incidentView, label, reportView, sourcesView, tabs, time, workflowPicker } from './views.js';
 
 const content = document.querySelector('#content');
 const modal = document.querySelector('#modal');
@@ -223,8 +223,8 @@ function addIncident(opener) {
 }
 
 function openDecision(decision, opener) {
-  const title = { approved: 'Approve recommendation', rejected: 'Reject package', sent_back: 'Send package back' }[decision];
   const { run } = current;
+  const title = { approved: approvalLabel(run), rejected: 'Reject package', sent_back: 'Send package back' }[decision];
   if (!run?.review || run.review.freshness !== 'fresh' || run.review.decision ||
       (decision === 'approved' && !run.review.eligible)) return;
   openModal(`<form id="decision-form" data-decision="${e(decision)}">

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-116fe150-10f2-40ca-9138-a7ea06610277",
+  "incidentId": "inc-cb9c624b-de7f-415b-a3b3-63e6e1634a6e",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "false_alarm",
+    "domain": "pipeline_failure",
+    "severity": "NONE",
+    "rationale": {
+      "statement": "The alert indicates a transient retry during a single attempt caused by a worker startup warning, but the retry completed successfully before the deadline and output metrics remained within the normal range.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "One attempt retried after a transient worker startup warning"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Retry completed before deadline"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Output freshness and row counts stayed within the normal range"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "There was no negative impact on data delivery, freshness, or row counts.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "Output freshness and row counts stayed within the normal range"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A transient worker startup warning triggered a single retry which succeeded without impacting delivery.",
+      "supporting": [
+        {
+          "evidenceId": "E2",
+          "quote": "One attempt retried after a transient worker startup warning"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Retry completed before deadline"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "Output freshness and row counts stayed within the normal range"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "All available evidence confirms that the transient warning was successfully recovered from via a retry, with normal output metrics."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "daily-report",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "682d0fdbc3a14ed8dca3575351bbf10b2fc4778b7c1b45a59b75dea0bbdd4e9f",
+      "excerpt": "Single attempt emitted a transient retry alert",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:30:04.787Z"
+    },
+    {
+      "kind": "run",
+      "source": "runs.log",
+      "locator": "L1",
+      "resource": "daily-report",
+      "at": "2026-12-28T12:04:00.000Z",
+      "revision": "f1384d3087e28e40781390eba500e230233fb66a98aef9c7bdc2a946e4b2508a",
+      "excerpt": "2026-12-28T12:04:00Z One attempt retried after a transient worker startup warning",
+      "id": "E2",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:30:04.794Z"
+    },
+    {
+      "kind": "run",
+      "source": "runs.log",
+      "locator": "L2",
+      "resource": "daily-report",
+      "at": "2026-12-28T12:06:00.000Z",
+      "revision": "f1384d3087e28e40781390eba500e230233fb66a98aef9c7bdc2a946e4b2508a",
+      "excerpt": "2026-12-28T12:06:00Z Retry completed before deadline",
+      "id": "E3",
+      "callId": "T1",
+      "retrievedAt": "2026-12-29T13:30:04.798Z"
+    },
+    {
+      "kind": "metric",
+      "source": "metrics.csv",
+      "locator": "L1",
+      "resource": "daily-report",
+      "at": "2026-12-28T12:12:00.000Z",
+      "revision": "4d587dec69777a0a4836494b0e5719505b7d29847c437e2addd9544857246554",
+      "excerpt": "2026-12-28T12:12:00Z Output freshness and row counts stayed within the normal range",
+      "id": "E4",
+      "callId": "T3",
+      "retrievedAt": "2026-12-29T13:30:04.815Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:04:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:04:00Z One attempt retried after a transient worker startup warning",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:06:00.000Z",
+      "kind": "run",
+      "label": "2026-12-28T12:06:00Z Retry completed before deadline",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:12:00.000Z",
+      "kind": "metric",
+      "label": "2026-12-28T12:12:00Z Output freshness and row counts stayed within the normal range",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "Single attempt emitted a transient retry alert",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "ok",
+    "search_logs": "unavailable",
+    "get_metrics": "ok",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "unavailable",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "false_alarm",
+    "headline": "A transient worker startup warning triggered a single retry attempt, which subsequently completed successfully without impacting pipeline outputs.",
+    "component": null,
+    "mechanism": {
+      "statement": "A transient worker startup warning triggered a single retry attempt, which subsequently completed successfully without impacting pipeline outputs.",
+      "citations": [
+        {
+          "evidenceId": "E2",
+          "quote": "One attempt retried after a transient worker startup warning"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "Retry completed before deadline"
+        }
+      ]
+    },
+    "causalChain": [],
+    "confidence": {
+      "score": 55,
+      "level": "medium",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": null,
+  "omegaRunId": "workflow_run_da8da725-fc49-4a4f-a090-f908f2083291",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": 2198,
+    "cachedInputTokens": null,
+    "outputTokens": 1094,
+    "totalTokens": 3292,
+    "modelCalls": 3,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 15695
+  },
+  "fingerprint": "38abfc5d618aefc39730971e9cb6daf9518655e231b2b196f0961dc318d4d431"
+}

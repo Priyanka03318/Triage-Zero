@@ -16,6 +16,7 @@ export const number = value => Number.isFinite(value) ? value.toLocaleString() :
 export const time = value => value ? String(value).replace('T', ' ').replace(/(?:\.\d+)?Z$/, ' UTC') : 'Time unavailable';
 export const incidentLink = (id, run, tab = 'overview') =>
   '#/incident/' + encodeURIComponent(id) + '/' + encodeURIComponent(run || '-') + '/' + tab;
+export const approvalLabel = run => run?.diagnosis?.outcome === 'false_alarm' ? 'Confirm false alarm' : 'Approve recommendation';
 const severityNames = { SEV1: 'Critical', SEV2: 'High', SEV3: 'Moderate', SEV4: 'Low' };
 const severityDetail = { SEV1: 'Widespread outage or data loss.', SEV2: 'An important output is failing, stale, or wrong.',
   SEV3: 'Impact is limited or there is a workaround.', SEV4: 'Minor issue with no observed user impact.' };
@@ -135,7 +136,7 @@ export function incidentView(route, incident, run, runs, events, connection, evi
     case 'review': panel = review(route, run); break;
     default: panel = overview(incident, run);
   }
-  return `${head(title, incident.title, !run || failure ?
+  return `${tab === 'review' ? head(title, incident.title) : head(title, incident.title, !run || failure ?
       start(incident.incidentId, failure ? 'Retry investigation' : 'Run investigation') :
       (finished && tab !== 'review' ? `<a class="button primary" href="${incidentLink(route.incidentId, run.runId, 'review')}">Open human review</a>` : ''))}
     <div class="incident-context">
@@ -146,7 +147,7 @@ export function incidentView(route, incident, run, runs, events, connection, evi
     <div class="actions">${runs.length ? `<label class="run-select">Investigation run<select id="run-select">${runOptions.map(([id, description]) =>
     `<option value="${e(id)}"${id === (run?.runId ?? '-') ? ' selected' : ''}>${e(description)}</option>`).join('')}</select></label>` : ''}
     <a class="button secondary" href="#/work/${tab}">Switch incident</a></div></div>
-    ${failure ? `<p class="callout bad" role="alert">${e(run.error?.message ?? 'Investigation failed.')}</p>` : ''}${panel}`;
+    ${failure && tab !== 'review' ? `<p class="callout bad" role="alert">${e(run.error?.message ?? 'Investigation failed.')}</p>` : ''}${panel}`;
 }
 
 function overview(incident, run) {
@@ -179,14 +180,18 @@ function investigation(run, events, connection) {
     if (event.type === 'tool_returned') return 'Read returned · ' + data.count + ' records · ' + label(data.status);
     if (event.type === 'evidence_added') return 'Evidence ' + data.id + ' · ' + data.source;
     if (event.type === 'stage_changed') return 'Stage · ' + label(data.stage);
-    if (event.type === 'model_called') return 'Model response · ' + label(data.purpose);
+    if (event.type === 'model_waiting') return 'Gemini rate limit · Retrying in ' + Math.ceil(data.waitMs / 1000) + ' s';
+    if (event.type === 'model_called') return (data.error ? 'Model request failed · ' : 'Model response · ') + label(data.purpose);
+    if (event.type === 'investigation_update') return data.message ?? 'Investigation update';
     return label(event.type);
   };
   return section('Investigation progress', `<ol class="progress-list">${phase.map((item, i) =>
     `<li class="${i < index ? 'completed' : i === index ? 'current' : ''}">${label(item)}</li>`).join('')}</ol>`,
   connection ? pill(connection) : '') +
   `<div class="grid separated">
-    ${section('Hypotheses', hypotheses.length ? hypotheses.map(h => `<article class="hypothesis">
+    ${section('Hypotheses', hypotheses.length ? (run?.diagnosis && hypotheses.length === 1 ?
+    '<p class="muted">One explanation was recorded. This run contains no competing explanation.</p>' : '') +
+    hypotheses.map(h => `<article class="hypothesis">
       ${state(h.status)} <strong>${e(h.statement)}</strong><p>${e(h.rationale)}</p>
       ${h.supporting?.length ? `<p class="muted">Supporting ${citations(h.supporting)}</p>` : ''}
       ${h.contradicting?.length ? `<p class="muted">Contradicting ${citations(h.contradicting)}</p>` : ''}</article>`).join('')
@@ -234,27 +239,65 @@ function recommendation(run) {
 }
 
 function review(route, run) {
-  if (!run?.diagnosis) return section('Human review', empty('Package unavailable', 'The agent must finish before an engineer can review its package.'));
+  const investigationLink = run ? `<a class="button secondary" href="${incidentLink(route.incidentId, run.runId, 'investigation')}">View investigation</a>` : '';
+  if (!run?.diagnosis) {
+    const failed = run?.status === 'failed';
+    const stageName = { observe: 'evidence collection', investigate: 'investigation', diagnose: 'diagnosis', recommend: 'recommendation' }[run?.stage];
+    const headline = failed ? 'Investigation stopped' : run ? 'Waiting for the investigation' : 'Run an investigation to start';
+    const message = failed ? run.error?.message ?? 'The investigation ended before it could generate a package.'
+      : run ? 'You can review the evidence and record a decision once this run publishes a package.'
+        : 'The investigation collects evidence and prepares a package for an engineer to review.';
+    return `<section class="review-brief${failed ? ' review-brief-failed' : ''}" aria-labelledby="review-status">
+      <div class="review-brief-copy"><h2 id="review-status">${headline}</h2>
+      <p${failed ? ' role="alert"' : ''}>${e(message)}</p>
+      ${failed ? `<p>${stageName ? `The run stopped during ${stageName}. ` : ''}There is no package to review.</p>` : ''}
+      <div class="actions">${!run || failed ? start(route.incidentId, failed ? 'Retry investigation' : 'Run investigation') : ''}
+        ${investigationLink}</div></div>
+      <ol class="review-steps" aria-label="Approval workflow">
+        <li aria-current="step"><span>Investigation</span><strong>${failed ? 'Failed' : run ? e(label(run.status)) : 'Not started'}</strong></li>
+        <li><span>Evidence package</span><strong>${failed ? 'Unavailable' : 'Waiting'}</strong></li>
+        <li><span>Human decision</span><strong>Locked</strong></li>
+      </ol>
+    </section>`;
+  }
   const r = run.review;
+  const d = run.diagnosis;
+  const proposal = run.recommendation;
   const links = ['package.json', 'package.md', 'trace.jsonl'].map(file =>
     `<a class="button secondary" href="/api/runs/${encodeURIComponent(run.runId)}/exports/${file}" download>${file}</a>`).join('');
+  let decisionTitle;
   let action;
   if (r.decision) {
-    action = keys([['Decision', label(r.decision.decision)], ['Reviewer', r.decision.reviewer], ['Recorded', time(r.decision.at)],
+    decisionTitle = r.decision.decision === 'approved' && d.outcome === 'false_alarm' ? 'False alarm confirmed' : label(r.decision.decision);
+    action = keys([['Reviewer', r.decision.reviewer], ['Recorded', time(r.decision.at)],
       ['Note', r.decision.note || '—'], ['Changes applied', '0']]) +
       (r.decision.decision === 'sent_back' ? `<div class="actions">${btn('Start follow-up', 'followup', 'primary')}</div>` : '');
   } else if (r.freshness !== 'fresh') {
-    action = `<p class="callout warn">This package needs a fresh investigation before review.</p>${start(route.incidentId, 'Investigate again')}`;
+    decisionTitle = 'Review paused';
+    action = `<p>The evidence has changed. Start a new investigation to review the current evidence.</p>${start(route.incidentId, 'Investigate again')}`;
   } else {
-    action = `<div class="review-bar"><div><strong>Awaiting human decision</strong>
-      <p class="muted">${r.eligible ? 'Approval records your decision. It applies zero changes.' :
-    'Approval requires a grounded remediation proposal.'}</p></div>
-      <div class="actions">${r.eligible ? btn('Approve recommendation', 'approved', 'primary') : ''}
-      ${btn('Reject', 'rejected', 'danger')}${btn('Send back', 'sent_back')}</div></div>`;
+    decisionTitle = 'Awaiting your decision';
+    action = `<p>${r.eligible ? 'Approval records your decision and applies zero changes.' :
+      'You can send this package back for more evidence or reject it.'}</p>
+      <div class="review-actions">${r.eligible ? btn(approvalLabel(run), 'approved', 'primary') : ''}
+      <div class="actions">${btn('Send back', 'sent_back')}${btn('Reject package', 'rejected', 'danger')}</div></div>`;
   }
   const staleNotice = r.decision && r.freshness !== 'fresh' ? '<p class="callout warn">The evidence has changed since this package was reviewed.</p>' : '';
-  return section('Human review', staleNotice + `<p>Review applies to package v${e(r.packageVersion)} and its evidence snapshot.</p>` +
-    action, state(r.reviewState)) + section('Package and investigation trace', `<div class="actions">${links}</div>`);
+  const packageBody = proposal ? `<h2>Proposed change</h2>${claim(proposal.summary)}<pre>${e(proposal.proposedChange)}</pre>
+    <h3>Expected impact</h3><p>${e(proposal.impact)}</p><div class="review-checks">
+    <div><h3>Risks</h3>${list(proposal.risks)}</div><div><h3>Validation</h3>${list(proposal.validation)}</div>
+    <div><h3>Rollback</h3>${list(proposal.rollback)}</div><div><h3>Alternatives</h3>${list(proposal.alternatives)}</div></div>` :
+    `<h2>${d.missingEvidence.length ? 'Missing evidence' : 'Diagnosis'}</h2>${claim(d.mechanism)}
+    ${d.missingEvidence.length ? list(d.missingEvidence) : ''}`;
+  return `<section class="review-brief" aria-labelledby="review-package-title">
+    <div class="review-brief-copy"><span class="review-version">Package v${e(r.packageVersion)}</span>
+    <h2 id="review-package-title">${e(d.headline)}</h2><p>${e(label(d.outcome))}</p></div>
+    <dl class="review-facts"><div><dt>Evidence confidence</dt><dd>${e(d.confidence.score)}/100</dd></div>
+    <div><dt>Evidence snapshot</dt><dd>${e(label(r.freshness))}</dd></div></dl></section>
+    <div class="review-layout"><section class="panel review-proposal">${packageBody}</section>
+    <aside class="review-side" aria-label="Decision and downloads">
+      <section class="panel review-decision"><h2>${e(decisionTitle)}</h2>${staleNotice}${action}</section>
+      ${section('Package downloads', `<div class="actions">${links}</div>`)}</aside></div>`;
 }
 
 export function reportView(report, filters) {

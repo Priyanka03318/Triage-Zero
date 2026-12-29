@@ -1,4 +1,4 @@
-import { fail, mask } from './inputs.mjs';
+import { fail, mask, scrub } from './inputs.mjs';
 
 export function geminiProvider(env = process.env, transport = fetch) {
   const key = env.GEMINI_API_KEY?.trim();
@@ -16,17 +16,34 @@ export function geminiProvider(env = process.env, transport = fetch) {
           headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: instruction }] },
-            contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
+            contents: [{ role: 'user', parts: [{ text: JSON.stringify(scrub(input)) }] }],
             generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: 4096 },
           }),
         });
-      } catch {
-        throw fail('MODEL_TRANSPORT', 'Gemini did not respond before the request deadline.', 503);
+      } catch (cause) {
+        const timedOut = cause?.name === 'TimeoutError';
+        throw fail('MODEL_TRANSPORT', timedOut ? 'Gemini did not respond before the request deadline.' :
+          'Could not connect to Gemini. Check the backend’s network connection and try again.', 503);
       }
       if (!response.ok) {
-        const error = fail(response.status === 429 ? 'MODEL_QUOTA' : 'MODEL_UNAVAILABLE',
-          response.status === 429 ? 'Gemini quota or rate limit was reached.' : 'Gemini rejected the request.', 503);
-        error.retryable = response.status >= 500;
+        const status = response.status;
+        const messages = {
+          400: 'Gemini could not accept the investigation request (HTTP 400). Check the model configuration.',
+          401: 'Gemini could not authenticate the backend (HTTP 401). Check the API key.',
+          403: 'Gemini denied access (HTTP 403). Check the API key and project permissions.',
+          404: 'Gemini could not find the configured model (HTTP 404). Check GEMINI_MODEL.',
+          429: 'Gemini quota or rate limit was reached (HTTP 429). Check the project quota before retrying.',
+        };
+        const temporary = status >= 500;
+        const error = fail(status === 429 ? 'MODEL_QUOTA' : 'MODEL_UNAVAILABLE', messages[status] ?? (temporary ?
+          `Gemini returned a server error (HTTP ${status}). Retry the investigation.` :
+          `Gemini rejected the investigation request (HTTP ${status}).`), 503);
+        error.retryable = temporary || status === 429;
+        if (status === 429) {
+          const header = response.headers.get('retry-after')?.trim();
+          const wait = /^\d+$/.test(header ?? '') ? Number(header) * 1000 : Date.parse(header) - Date.now();
+          if (Number.isFinite(wait)) error.retryAfterMs = Math.max(0, wait);
+        }
         throw error;
       }
       const data = await response.json().catch(() => ({}));

@@ -1,0 +1,32 @@
+{
+  "case": "recovered-retry",
+  "runId": "run-9a590249-16f6-4c9c-a95c-660719ccc7b0",
+  "expected": {
+    "verdict": "false_alarm",
+    "domain": null,
+    "outcome": "false_alarm"
+  },
+  "status": "failed",
+  "matchedLabels": false,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 5,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 12687
+  },
+  "failure": {
+    "code": "MODEL_UNAVAILABLE",
+    "message": "Gemini returned a server error (HTTP 503). Retry the investigation.",
+    "retryable": true
+  }
+}

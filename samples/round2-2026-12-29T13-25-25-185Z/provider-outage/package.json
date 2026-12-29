@@ -1,0 +1,288 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "run-9bc2dfcd-6d7a-4af6-9279-0ca03ab500c4",
+  "incidentId": "inc-de824078-66ae-413f-9ce0-767fa18e9670",
+  "packageVersion": 1,
+  "sourceMode": "replay",
+  "runMode": "fresh",
+  "detection": {
+    "verdict": "real_incident",
+    "domain": "gcp_service",
+    "severity": "SEV2",
+    "rationale": {
+      "statement": "An active regional incident affecting BigQuery job scheduling in europe-west2 caused exports to stall, as confirmed by provider health records and exporter logs.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2"
+        }
+      ]
+    },
+    "impact": {
+      "statement": "BigQuery exports are stalled in the europe-west2 region.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "BigQuery exports stalled in one region"
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "BigQuery exports are stalled in europe-west2 due to a provider-side regional job scheduling outage.",
+      "supporting": [
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2"
+        }
+      ],
+      "contradicting": [],
+      "status": "supported",
+      "rationale": "Provider health reports and exporter logs directly confirm an active regional BigQuery scheduling incident in europe-west2."
+    },
+    {
+      "id": "H2",
+      "statement": "BigQuery exports are stalled in europe-west2 due to a localized configuration or credential error in the exporter client code.",
+      "supporting": [],
+      "contradicting": [
+        {
+          "evidenceId": "E2",
+          "quote": "2026-12-28T12:11:00Z same job shape succeeded in unaffected region"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2"
+        }
+      ],
+      "status": "ruled_out",
+      "rationale": "The identical job shape successfully runs in unaffected regions, and provider health logs explicitly indicate an outage in the specific region."
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "alert",
+      "source": "alert",
+      "locator": "message",
+      "resource": "lake-export",
+      "at": "2026-12-28T12:15:00.000Z",
+      "revision": "49595615b102bad2b2365e32816c8d9a39006d139b06d666b1475ebb640d0df1",
+      "excerpt": "BigQuery exports stalled in one region",
+      "id": "E1",
+      "callId": null,
+      "retrievedAt": "2026-12-29T13:26:30.705Z"
+    },
+    {
+      "kind": "log",
+      "source": "exporter.log",
+      "locator": "L2",
+      "resource": "lake-export",
+      "at": "2026-12-28T12:11:00.000Z",
+      "revision": "ab1e7ebe5beb205706910efe8fee8f5e498d89194e27cf880b7ecce77242606d",
+      "excerpt": "2026-12-28T12:11:00Z same job shape succeeded in unaffected region",
+      "id": "E2",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:26:30.719Z"
+    },
+    {
+      "kind": "log",
+      "source": "exporter.log",
+      "locator": "L1",
+      "resource": "lake-export",
+      "at": "2026-12-28T12:06:00.000Z",
+      "revision": "ab1e7ebe5beb205706910efe8fee8f5e498d89194e27cf880b7ecce77242606d",
+      "excerpt": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2",
+      "id": "E3",
+      "callId": "T2",
+      "retrievedAt": "2026-12-29T13:26:30.722Z"
+    },
+    {
+      "kind": "health",
+      "source": "provider-health.txt",
+      "locator": "L1",
+      "resource": "lake-export",
+      "at": "2026-12-28T12:03:00.000Z",
+      "revision": "f10dc8647fc39edce42f3bafdcced476cf84db3a5b52ec81b59414eb6312a4ee",
+      "excerpt": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2",
+      "id": "E4",
+      "callId": "T6",
+      "retrievedAt": "2026-12-29T13:26:30.752Z"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-12-28T12:03:00.000Z",
+      "kind": "health",
+      "label": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2",
+      "evidenceId": "E4"
+    },
+    {
+      "at": "2026-12-28T12:06:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2",
+      "evidenceId": "E3"
+    },
+    {
+      "at": "2026-12-28T12:11:00.000Z",
+      "kind": "log",
+      "label": "2026-12-28T12:11:00Z same job shape succeeded in unaffected region",
+      "evidenceId": "E2"
+    },
+    {
+      "at": "2026-12-28T12:15:00.000Z",
+      "kind": "alert",
+      "label": "BigQuery exports stalled in one region",
+      "evidenceId": "E1"
+    }
+  ],
+  "dependencies": {
+    "nodes": [],
+    "edges": []
+  },
+  "sourceAvailability": {
+    "get_run_history": "unavailable",
+    "search_logs": "ok",
+    "get_metrics": "unavailable",
+    "list_changes": "unavailable",
+    "get_schema_versions": "unavailable",
+    "get_access_and_health": "ok",
+    "trace_lineage": "unavailable",
+    "inspect_code": "unavailable"
+  },
+  "diagnosis": {
+    "outcome": "root_cause_found",
+    "headline": "A provider-side regional job scheduling failure in europe-west2 prevented BigQuery from scheduling and executing export jobs.",
+    "component": null,
+    "mechanism": {
+      "statement": "A provider-side regional job scheduling failure in europe-west2 prevented BigQuery from scheduling and executing export jobs.",
+      "citations": [
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2"
+        },
+        {
+          "evidenceId": "E3",
+          "quote": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2"
+        }
+      ]
+    },
+    "causalChain": [
+      {
+        "statement": "A provider-side incident occurred affecting BigQuery job scheduling in the europe-west2 region.",
+        "citations": [
+          {
+            "evidenceId": "E4",
+            "quote": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2"
+          }
+        ]
+      },
+      {
+        "statement": "BigQuery scheduling became unavailable in europe-west2, causing export jobs to stall.",
+        "citations": [
+          {
+            "evidenceId": "E3",
+            "quote": "2026-12-28T12:06:00Z BigQuery scheduling unavailable for europe-west2"
+          },
+          {
+            "evidenceId": "E1",
+            "quote": "BigQuery exports stalled in one region"
+          }
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 85,
+      "level": "high",
+      "rubric": "evidence_score",
+      "factors": [
+        {
+          "code": "mechanism",
+          "points": 30
+        },
+        {
+          "code": "independent_sources",
+          "points": 20
+        },
+        {
+          "code": "observed_impact",
+          "points": 10
+        },
+        {
+          "code": "causal_chain",
+          "points": 15
+        },
+        {
+          "code": "tested_rival",
+          "points": 10
+        }
+      ],
+      "cap": 100
+    },
+    "missingEvidence": []
+  },
+  "recommendation": {
+    "summary": {
+      "statement": "BigQuery exports are stalled in the europe-west2 region due to a provider-side regional job scheduling failure.",
+      "citations": [
+        {
+          "evidenceId": "E1",
+          "quote": "BigQuery exports stalled in one region"
+        },
+        {
+          "evidenceId": "E4",
+          "quote": "2026-12-28T12:03:00Z Provider reports active regional BigQuery job scheduling incident affecting europe-west2"
+        }
+      ]
+    },
+    "proposedChange": "Propose bounded read only: Monitor provider health status and regional BigQuery job availability without applying any infrastructure or configuration changes.",
+    "impact": "Exports in europe-west2 will remain stalled until the provider resolves the underlying regional scheduling outage.",
+    "risks": [
+      "Applying premature configuration changes may introduce secondary errors while the provider is experiencing an outage.",
+      "Retrying heavy export workloads aggressively against a degraded regional scheduler could trigger rate limits."
+    ],
+    "validation": [
+      "Verify provider health dashboard status for europe-west2.",
+      "Check subsequent exporter logs to confirm successful job scheduling once the incident is resolved."
+    ],
+    "rollback": [
+      "No changes are proposed; therefore, no rollback is required."
+    ],
+    "alternatives": [
+      "Temporarily reroute export workloads to an unaffected region if multi-region redundancy and data residency policies permit."
+    ],
+    "action": "change",
+    "applied": false
+  },
+  "omegaRunId": "workflow_run_20961eb6-2a48-4623-9273-508cf253bc46",
+  "reviewEligible": true,
+  "safety": {
+    "readOnly": true,
+    "appliedChanges": 0
+  },
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "modelVersion": "gemini-3.5-flash-lite",
+    "promptVersion": "round2-3",
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "totalTokens": null,
+    "modelCalls": 6,
+    "toolCalls": 8,
+    "externalServices": [
+      "Gemini"
+    ],
+    "durationMs": 13072
+  },
+  "fingerprint": "b48e3a486dad2a69b1cc9a79e429558a8cb7cfdb8d8f17d99b99fc4371b83018"
+}
