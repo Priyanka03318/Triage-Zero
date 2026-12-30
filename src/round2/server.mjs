@@ -10,7 +10,7 @@ import { investigate } from './workflow.mjs';
 const activeStatuses = new Set(['queued', 'running']);
 const now = () => new Date().toISOString();
 const identifier = /^(?:inc|run)-[a-f0-9-]{36}$/;
-const sanitizerModule = new URL(import.meta.resolve('dompurify'));
+const sanitizerModule = new URL('../../node_modules/dompurify/dist/purify.es.mjs', import.meta.url);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2' };
@@ -89,7 +89,18 @@ function markdown(pkg) {
 }
 
 export async function createRound2Server({ dataDir, dashboardDir, provider = geminiProvider(),
-  sonar = sonarConnector(), intakeToken = process.env.TRIAGE_INTAKE_TOKEN } = {}) {
+  sonar = sonarConnector(), intakeToken = process.env.TRIAGE_INTAKE_TOKEN,
+  publicOrigin = process.env.RENDER_EXTERNAL_URL, judgePassword = process.env.TRIAGE_JUDGE_PASSWORD,
+  maxConcurrentRuns = Number(process.env.TRIAGE_MAX_CONCURRENT_RUNS ?? 2),
+  maxDailyRuns = Number(process.env.TRIAGE_MAX_DAILY_RUNS ?? 30) } = {}) {
+  if (![maxConcurrentRuns, maxDailyRuns].every(value => Number.isSafeInteger(value) && value > 0)) {
+    throw Error('Investigation limits must be positive integers.');
+  }
+  const hosted = publicOrigin ? new URL(publicOrigin) : null;
+  if (hosted && (hosted.protocol !== 'https:' || hosted.pathname !== '/' || hosted.search || hosted.hash || hosted.username || hosted.password)) {
+    throw Error('The hosted origin must be an HTTPS origin.');
+  }
+  if (hosted && (!judgePassword || judgePassword.length < 16)) throw Error('Set a judge password of at least 16 characters.');
   const root = resolve(dataDir ?? 'runs/round2');
   const dashboard = resolve(dashboardDir ?? 'dashboard/round2');
   const incidents = new Map();
@@ -225,20 +236,27 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
       const port = server.address().port;
       const address = '127.0.0.1:' + port;
       const alias = 'localhost:' + port;
-      if (req.headers.host !== address && req.headers.host !== alias) {
+      if (req.headers.host !== address && req.headers.host !== alias && req.headers.host !== hosted?.host) {
         throw fail('BAD_ORIGIN', 'Use the local server address.', 403);
       }
-      const origin = req.headers.host === address ? `http://127.0.0.1:${port}` : `http://localhost:${port}`;
+      const origin = hosted?.origin ?? (req.headers.host === address ? `http://127.0.0.1:${port}` : `http://localhost:${port}`);
       const url = new URL(req.url, origin);
       const path = url.pathname;
       const parts = path.split('/').slice(1);
       const post = req.method === 'POST';
+      if (hosted && path !== '/api/health' && path !== '/api/intake') {
+        const authorization = 'Basic ' + Buffer.from('judge:' + judgePassword).toString('base64');
+        if (!sameSecret(req.headers.authorization, authorization)) {
+          res.setHeader('WWW-Authenticate', 'Basic realm="Triage Zero judges", charset="UTF-8"');
+          return write(res, 401, { error: { code: 'JUDGE_LOGIN', message: 'Sign in with the supplied judge credentials.' } });
+        }
+      }
       if (post && path !== '/api/intake' &&
           (req.headers.origin !== origin || req.headers['x-triage-zero'] !== '1')) {
         throw fail('BAD_ORIGIN', 'Use the same-origin dashboard request.', 403);
       }
       if (post && path === '/api/review-session') {
-        res.setHeader('Set-Cookie', 'triage_reviewer=' + session + '; Path=/api; HttpOnly; SameSite=Strict');
+        res.setHeader('Set-Cookie', 'triage_reviewer=' + session + '; Path=/api; HttpOnly; SameSite=Strict' + (hosted ? '; Secure' : ''));
         return write(res, 200, { reviewerMode: 'device-local' });
       }
       if (!post && req.method !== 'GET') throw fail('METHOD_NOT_ALLOWED', 'Use GET or POST.', 405);
@@ -319,6 +337,13 @@ export async function createRound2Server({ dataDir, dashboardDir, provider = gem
         if (!provider.ready) throw fail('MODEL_UNAVAILABLE', 'Configure Gemini before starting a fresh run.', 503);
         if ([...runs.values()].some(run => run.incidentId === incident.incidentId && activeStatuses.has(run.status))) {
           throw fail('RUN_ACTIVE', 'An investigation is already active for this incident.', 409);
+        }
+        if ([...runs.values()].filter(run => activeStatuses.has(run.status)).length >= maxConcurrentRuns) {
+          throw fail('RUN_CAPACITY', 'The shared investigation slots are busy. Retry after a run finishes.', 429);
+        }
+        const day = now().slice(0, 10);
+        if ([...runs.values()].filter(run => run.startedAt.slice(0, 10) === day).length >= maxDailyRuns) {
+          throw fail('RUN_DAILY_LIMIT', 'The shared daily investigation limit has been reached. Retry tomorrow UTC.', 429);
         }
         const parent = body.parentRunId ? lookup(runs, body.parentRunId) : null;
         if (parent && (parent.incidentId !== incident.incidentId || parent.decision?.decision !== 'sent_back')) {

@@ -147,11 +147,33 @@ The producer generates a synthetic shipment event, captures the loader rejection
 
 ## Deploying for judges
 
-The current release is designed for **local use**. It binds to `127.0.0.1`, checks local host and origin headers, runs investigations in the server process, and saves state on the local filesystem. The reviewer session is device-local.
+The Node server supports Render HTTPS hosting. The deployment is being configured; **no public URL has been verified yet**. Judges use a browser and the shared username `judge` with a separately supplied password. They do not need API keys or a local installation.
 
-A hosted judge demo is possible. The server would hold `GEMINI_API_KEY` in the hosting provider's secret environment, while judges use the dashboard through a browser. Before exposing it publicly, the app needs a deployment-aware listener and origin checks, reviewer access controls, request and spending limits, and persistent shared storage. Long-running investigations and progress events also need a hosting runtime that supports them.
+Use a Render **Free Web Service** with branch `main`, build command `npm ci --ignore-scripts`, start command `npm start`, and health check `/api/health`. Keep one instance. Render supplies `PORT` and `RENDER_EXTERNAL_URL`; the server binds to `0.0.0.0` and validates the configured HTTPS origin. Set `NODE_VERSION=24.22.1`.
 
-Vercel's functions have a read-only filesystem apart from temporary storage, so the existing file-backed server cannot be deployed there unchanged. A continuously running Node service with durable storage is another possible hosting approach. **There is currently no hosted deployment configuration or public demo URL in this repository.**
+Configure these only in Render's environment settings:
+
+| Setting | Value |
+| --- | --- |
+| `GEMINI_API_KEY` | Existing private Gemini key |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_SEED` | `42` |
+| `TRIAGE_SONAR_TOKEN` | Existing read-only SonarQube Cloud token |
+| `TRIAGE_SONAR_PROJECT` | `Priyanka03318_Triage-Zero` |
+| `TRIAGE_JUDGE_PASSWORD` | Private password of at least 16 characters |
+| `TRIAGE_DATA_DIR` | `/tmp/triage-zero` on Free |
+| `TRIAGE_MAX_CONCURRENT_RUNS` | `2` |
+| `TRIAGE_MAX_DAILY_RUNS` | `30` |
+
+Leave `TRIAGE_INTAKE_TOKEN` unset unless live producer intake is needed. Set `TRIAGE_SONAR_BRANCH` only when querying a specific SonarCloud branch. Neither provider credential belongs in Git, dashboard assets, or judge instructions.
+
+**Free demo limitations:** Render sleeps after 15 minutes without traffic, and waking can take about a minute. All incidents, evidence, investigation results, review decisions, and the daily counter use temporary storage and can disappear on restart or redeploy. Export needed packages before leaving. The owner accepted these limits instead of paid persistent storage. Open the link shortly before judging. See [Render's Free documentation](https://render.com/docs/free).
+
+The server allows two simultaneous investigations and 30 starts per UTC day, counting failed starts that became runs. Each investigation has a five-minute deadline, at most 18 model calls, and at most 20 tool calls. These limits reduce shared-key usage; they are not a monetary billing cap. Gemini project quotas and billing still apply. On Free, the daily limit resets when local data is lost.
+
+Judge walkthrough: open the eventual HTTPS link, sign in as `judge`, load a synthetic sample alert or add synthetic evidence, then select **Investigate**. Follow progress, open evidence citations, and record a human review with your reviewer name. Approval records a decision and applies zero changes. Reviewer sessions reset on server restart. Everyone with the shared judge login can see the shared workspace.
+
+A persistent deployment requires a paid service and disk. If approved later, mount the disk at `/var/data` and set `TRIAGE_DATA_DIR=/var/data/triage-zero`. Do not attach a paid disk to this Free demo.
 
 ## Checks and evaluation
 

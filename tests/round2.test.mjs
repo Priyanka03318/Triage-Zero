@@ -59,7 +59,7 @@ async function fixture(t, options) {
     await new Promise(resolve => server.close(resolve));
     await rm(dataDir, { recursive: true, force: true });
   });
-  const get = path => fetch(origin + path);
+  const get = (path, headers = {}) => fetch(origin + path, { headers });
   const post = (path, data, headers = {}) => fetch(origin + path, { method: 'POST',
     headers: { origin, 'x-triage-zero': '1', 'content-type': 'application/json', ...headers },
     body: JSON.stringify(data) });
@@ -80,6 +80,75 @@ async function finish(http, incident) {
   assert.fail('Run timed out.');
 }
 
+test('shared investigation limits reject excess runs and survive restart', async t => {
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  t.after(() => release());
+  const stub = provider();
+  const original = stub.complete;
+  stub.complete = async request => { await blocked; return original(request); };
+  const http = await fixture(t, { provider: stub, maxConcurrentRuns: 1, maxDailyRuns: 1 });
+  const first = (await (await http.post('/api/incidents', input)).json()).incident;
+  const second = (await (await http.post('/api/incidents', input)).json()).incident;
+  assert.equal((await http.post('/api/incidents/' + first.incidentId + '/runs', {})).status, 202);
+  const busy = await http.post('/api/incidents/' + second.incidentId + '/runs', {});
+  assert.equal(busy.status, 429);
+  assert.equal((await busy.json()).error.code, 'RUN_CAPACITY');
+  release();
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const rows = await (await http.get('/api/incidents/' + first.incidentId + '/runs')).json();
+    if (rows.runs[0].status === 'awaiting_review') break;
+    await delay(20);
+  }
+  const restarted = await createRound2Server({ dataDir: http.dataDir, provider: provider(), maxDailyRuns: 1 });
+  await new Promise(resolve => restarted.listen(0, '127.0.0.1', resolve));
+  t.after(() => { restarted.closeAllConnections(); restarted.close(); });
+  const origin = 'http://127.0.0.1:' + restarted.address().port;
+  const limited = await fetch(origin + '/api/incidents/' + second.incidentId + '/runs', {
+    method: 'POST', headers: { origin, 'x-triage-zero': '1', 'content-type': 'application/json' }, body: '{}' });
+  assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).error.code, 'RUN_DAILY_LIMIT');
+  release();
+});
+
+test('hosted dashboard requires judge credentials and its configured HTTPS origin', async t => {
+  const judgePassword = 'synthetic-judge-password';
+  const http = await fixture(t, { provider: provider(), publicOrigin: 'https://triage.example.test', judgePassword });
+  assert.equal((await http.get('/')).status, 401);
+  assert.equal((await http.get('/api/health')).status, 200);
+  const headers = { authorization: 'Basic ' + Buffer.from('judge:' + judgePassword).toString('base64'), origin: 'https://triage.example.test' };
+  const added = await http.post('/api/incidents', input, headers);
+  assert.equal(added.status, 201);
+  const { incident } = await added.json();
+  const session = await http.post('/api/review-session', {}, headers);
+  assert.equal(session.status, 200);
+  assert.match(session.headers.get('set-cookie'), /; Secure/);
+  assert.equal((await http.post('/api/incidents', input, { ...headers, origin: 'https://other.example.test' })).status, 403);
+  const started = await http.post('/api/incidents/' + incident.incidentId + '/runs', {}, headers);
+  assert.equal(started.status, 202);
+  const { runId } = await started.json();
+  const path = '/api/runs/' + runId;
+  let run;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    run = await (await http.get(path, headers)).json();
+    if (run.status === 'awaiting_review') break;
+    await delay(20);
+  }
+  assert.equal(run.status, 'awaiting_review');
+  const progress = await http.get(path + '/events', headers);
+  assert.match(progress.headers.get('content-type'), /text\/event-stream/);
+  const reader = progress.body.getReader();
+  assert.match(new TextDecoder().decode((await reader.read()).value), /run_started/);
+  await reader.cancel();
+  const citation = run.diagnosis.mechanism.citations[0].evidenceId;
+  assert.equal((await http.get(path + '/evidence/' + citation, headers)).status, 200);
+  const decision = await http.post(path + '/decision', { decision: 'approved', reviewer: 'Synthetic judge',
+    packageVersion: run.review.packageVersion, fingerprint: run.review.fingerprint },
+  { ...headers, cookie: session.headers.get('set-cookie').split(';')[0] });
+  assert.equal(decision.status, 200);
+  assert.equal((await decision.json()).review.decision.appliedChanges, 0);
+});
+
 test('the default dashboard serves the Round 2 workspace assets', async t => {
   const http = await fixture(t, { provider: provider() });
   const home = await http.get('/');
@@ -88,6 +157,9 @@ test('the default dashboard serves the Round 2 workspace assets', async t => {
   for (const path of ['/app.js', '/views.js', '/api.js', '/style.css', '/vendor/dompurify.mjs']) {
     assert.equal((await http.get(path)).status, 200);
   }
+  const sanitizer = await (await http.get('/vendor/dompurify.mjs')).text();
+  assert.match(sanitizer, /export\s*\{[^}]*default/);
+  assert.doesNotMatch(sanitizer, /module\.exports\s*=/);
 });
 
 test('dashboard requests use fixed same-origin routes with validated record IDs', async t => {
