@@ -147,7 +147,7 @@ The producer generates a synthetic shipment event, captures the loader rejection
 
 ## Deploying for judges
 
-The Node server supports Render HTTPS hosting. The deployment is being configured; **no public URL has been verified yet**. Judges use a browser and the shared username `judge` with a separately supplied password. They do not need API keys or a local installation.
+**Live judge dashboard: [triage-zero-judges.onrender.com](https://triage-zero-judges.onrender.com/)**. Verified on 2026-12-30: HTTPS health, judge login, rendered dashboard including the DOMPurify ES module, a live Gemini investigation with synthetic evidence, progress streaming, source citations, and an approval decision that remained visible after a page reload. Judges use a browser and the shared username `judge` with a separately supplied password. They do not need API keys or a local installation.
 
 Use a Render **Free Web Service** with branch `main`, build command `npm ci --ignore-scripts`, start command `npm start`, and health check `/api/health`. Keep one instance. Render supplies `PORT` and `RENDER_EXTERNAL_URL`; the server binds to `0.0.0.0` and validates the configured HTTPS origin. Set `NODE_VERSION=24.22.1`.
 
