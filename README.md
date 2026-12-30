@@ -1,34 +1,192 @@
+<div align="center">
+
 # Triage Zero
 
-Triage Zero investigates data-platform alerts and hands an evidence-backed remediation proposal to an engineer. Omega runs the workflow, Gemini drafts structured analysis, and SonarQube Cloud can contribute existing read-only code findings.
+### From an alert to an evidence-backed decision
 
-## Round 2 quick start
+A read-only incident investigation workspace for data teams, powered by Omega and Gemini.
 
-Install Git and Node.js 22.18 or newer, then run:
+[Get started](#get-started) · [How it works](#how-it-works) · [Architecture](#architecture) · [Deploying for judges](#deploying-for-judges)
 
-```text
-git clone https://github.com/Priyanka03318/Triage-Zero.git
-cd Triage-Zero
-npm ci
+![Node.js 22.18+](https://img.shields.io/badge/Node.js-22.18%2B-32704a?logo=nodedotjs&logoColor=white)
+![Omega](https://img.shields.io/badge/Orchestration-Omega-176247)
+![Gemini](https://img.shields.io/badge/Analysis-Gemini-276b8c)
+![Mode](https://img.shields.io/badge/Mode-Read--only-60785c)
+![License](https://img.shields.io/badge/License-MIT-65746b)
+
+</div>
+
+![Triage Zero investigation overview](docs/screenshots/overview.png)
+
+## What is Triage Zero?
+
+When a pipeline alert fires, an engineer needs to know what happened, which evidence supports the diagnosis, and what to do next. Triage Zero brings those pieces into one workspace.
+
+Omega coordinates the investigation. Gemini analyzes bounded evidence and develops hypotheses. The backend checks citations against the evidence it collected. An engineer reviews the result and records a decision.
+
+**Every investigation is read-only.** Approval records a human decision against a versioned package. It does not apply a change to the investigated system.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Alert or replay"] --> B["Observe<br/>Collect and mask evidence"]
+    B --> C["Investigate<br/>Compare hypotheses"]
+    C --> D["Diagnose<br/>Verify citations"]
+    D --> E{"Evidence supports<br/>a conclusion?"}
+    E -->|"Root cause"| F["Recommend<br/>Propose change and rollback"]
+    E -->|"False alarm or inconclusive"| G["Explain finding<br/>or missing evidence"]
+    F --> H["Human review"]
+    G --> H
+    H --> I["Approve / confirm<br/>Reject / send back"]
 ```
 
-1. Copy `.env.example` to `.env`. Use `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash. Add your own `GEMINI_API_KEY`. The template selects `gemini-3.5-flash-lite`.
-2. Run `npm start` and open [the incident inbox](http://127.0.0.1:4322). Click **Load sample alert**, then **Run investigation**. The sample is a replay and only needs Gemini credentials.
-3. For a fresh alert, set a private `TRIAGE_INTAKE_TOKEN` in `.env`, restart the server, and run `npm run demo:pipeline` in a second terminal from the same folder. Start the resulting investigation from the inbox.
-4. Open the causal citations and review the proposed validation and rollback. **Approve recommendation**, **Confirm false alarm**, **Reject**, and **Send back** record a human decision against the package version. The agent applies zero changes.
+The dashboard follows the same path:
 
-SonarQube Cloud is optional. If you have a token with access to the team project, set `TRIAGE_SONAR_PROJECT=Priyanka03318_Triage-Zero` and `TRIAGE_SONAR_TOKEN` in your local `.env`, then restart. Each laptop starts with its own inbox. Import the sample to create an incident locally. Credentials and previously saved runs stay on the machine that created them.
+| Page | What you can inspect |
+| --- | --- |
+| **Inbox** | Incidents, severity, investigation status, and review state |
+| **Investigation** | Progress, hypotheses, tool calls, and model activity |
+| **Evidence** | Retrieved records and the excerpts behind citations |
+| **Timeline & dependencies** | Dated observations and available lineage |
+| **Recommendation** | Proposed change, risks, validation, alternatives, and rollback |
+| **Human review** | The package, evidence snapshot, downloads, and decision controls |
+| **Overall report & Settings** | Run outcomes, usage, and connector configuration |
 
-The workspace includes **Inbox**, **Overall report**, and **Settings**. The sidebar opens dedicated dashboards for Overview, Investigation, Evidence, Timeline & dependencies, Recommendation, and Human review, with a selector for the incident and the run. Human review includes JSON, Markdown, and trace exports.
+## Architecture
 
-To look around without a Gemini key, run `npm run demo:recorded`. It opens saved Gemini runs, each labelled **Recorded run**. For the video walkthrough, see the [demo script](docs/DEMO.md) and the ready-made files in [demo/incidents](demo/incidents/).
+```mermaid
+flowchart TB
+    User["Engineer / reviewer"] --> UI["Browser dashboard"]
+    UI -->|"Same-origin HTTP + event stream"| API["Node.js backend"]
+    Replay["Replay files / sample alert"] --> API
+    Producer["Synthetic pipeline producer"] -->|"Authenticated intake"| API
+    API --> Store[("Local incident data<br/>run journals and packages")]
+    API --> Omega["Omega workflow"]
+    Omega --> Reads["Bounded evidence reads<br/>masking and citation checks"]
+    Omega -->|"Structured requests<br/>server-side API key"| Gemini["Gemini API"]
+    Reads -.->|"Optional read-only findings"| Sonar["SonarQube Cloud"]
+    Omega --> Package["Diagnosis and review package"]
+    Package --> Store
+    Store --> UI
+```
 
-![Overview of a recorded Gemini investigation](docs/screenshots/overview.png)
+The backend keeps the Gemini key on the server. It stores incidents and journals locally under `runs/round2` by default. The dashboard receives the results and progress events. SonarQube findings are supplementary and their source revision is marked unverified.
 
-See the [Round 2 design](docs/DESIGN.md), [backend handoff](docs/ROUND-2-BACKEND.md), and [submission guide](docs/submission.md) for architecture, API, and demo instructions. Run `npm run test:round2` for the Round 2 regression checks. Run `npm run evaluate:round2 -- --check-fixtures` offline to check the fifteen synthetic incidents, or `npm run evaluate:round2` with Gemini configured to measure label agreement and save packages, traces, and scores in [samples](samples/).
+## Get started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) **22.18 or newer** and npm
+- [Git](https://git-scm.com/)
+- A Gemini API key for fresh investigations
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Priyanka03318/Triage-Zero.git
+cd Triage-Zero
+npm ci --ignore-scripts
+```
+
+### 2. Configure the backend
+
+Copy the example environment file.
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+notepad .env
+```
+
+```bash
+# macOS / Linux
+cp .env.example .env
+```
+
+Add your key to `.env` and keep the configured model or select another available Gemini structured-output model.
+
+```dotenv
+GEMINI_API_KEY=your-key-here
+GEMINI_MODEL=gemini-3.5-flash-lite
+TRIAGE_PORT=4322
+```
+
+The optional `TRIAGE_INTAKE_TOKEN` enables the live demo producer. `TRIAGE_SONAR_PROJECT`, `TRIAGE_SONAR_TOKEN`, and `TRIAGE_SONAR_BRANCH` configure the optional SonarQube connector. Keep real credentials in your local environment.
+
+### 3. Start the dashboard
+
+```bash
+npm start
+```
+
+Open [http://127.0.0.1:4322](http://127.0.0.1:4322) on the same computer. Keep the terminal open while using the app.
+
+1. Select **Load sample alert** in the Inbox.
+2. Start the investigation and follow its progress.
+3. Open the evidence citations and inspect the diagnosis.
+4. Go to **Human review** to examine the package and record a decision.
+
+### Explore without a Gemini key
+
+```bash
+npm run demo:recorded
+```
+
+This starts the same dashboard with saved Gemini investigations labelled **Recorded run**. Recorded results are useful for exploring the interface and do not make fresh model calls. Each laptop has its own local inbox.
+
+### Run the live pipeline demo
+
+Set a private `TRIAGE_INTAKE_TOKEN` in `.env`, restart the dashboard, and run this in a second terminal:
+
+```bash
+npm run demo:pipeline
+```
+
+The producer generates a synthetic shipment event, captures the loader rejection, and submits its alert and telemetry to the inbox. See [the demo guide](docs/DEMO.md) for the full walkthrough.
+
+## Deploying for judges
+
+The current release is designed for **local use**. It binds to `127.0.0.1`, checks local host and origin headers, runs investigations in the server process, and saves state on the local filesystem. The reviewer session is device-local.
+
+A hosted judge demo is possible. The server would hold `GEMINI_API_KEY` in the hosting provider's secret environment, while judges use the dashboard through a browser. Before exposing it publicly, the app needs a deployment-aware listener and origin checks, reviewer access controls, request and spending limits, and persistent shared storage. Long-running investigations and progress events also need a hosting runtime that supports them.
+
+Vercel's functions have a read-only filesystem apart from temporary storage, so the existing file-backed server cannot be deployed there unchanged. A continuously running Node service with durable storage is another possible hosting approach. **There is currently no hosted deployment configuration or public demo URL in this repository.**
+
+## Checks and evaluation
+
+```bash
+npm test
+npm run test:coverage
+npm run evaluate:round2 -- --check-fixtures
+```
+
+The offline fixture check validates the synthetic incidents. With Gemini configured, `npm run evaluate:round2` runs the live evaluation and saves scores, packages, and traces under [samples/](samples/). The scores measure agreement with fixture labels; the evidence and causal explanation still need human review.
+
+## Project map
+
+```text
+dashboard/round2/     Browser dashboard
+src/round2/           API, provider, input handling, and Omega workflow
+scripts/              Server, demo producer, recorded demo, and evaluation
+demo/incidents/       Ready-to-import synthetic incident files
+tests/                Regression tests and evaluation scenarios
+samples/              Saved packages, traces, and evaluation scores
+docs/                 Design, demo, model configuration, and handoff
+```
+
+## Documentation
+
+- [Demo walkthrough](docs/DEMO.md)
+- [Design and architecture](docs/DESIGN.md)
+- [Backend and API handoff](docs/ROUND-2-BACKEND.md)
+- [Model configuration](docs/MODEL_CONFIG.md)
+- [Approval packages](docs/APPROVAL_PACKAGES.md)
+- [Investigation traces](docs/REASONING_TRACES.md)
+- [Usage declaration](docs/USAGE_DECLARATION.md)
 
 ## Provenance and license
 
-Triage Zero started from the team's earlier MIT-licensed NightWatch project, a Java repair demonstration. That code and its run records were removed for Round 2 and remain in the Git history. The Omega dependency and the project license carry over. The Round 2 server, agent, dashboard, and tests are new.
+Triage Zero started from the team's MIT-licensed NightWatch Java repair project. The earlier code and run records remain in Git history. The Omega dependency and project license carry over. The Round 2 server, agent, dashboard, and tests are new.
 
-[MIT License](LICENSE)
+Licensed under the [MIT License](LICENSE).
