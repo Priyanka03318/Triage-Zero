@@ -16,6 +16,21 @@ A read-only incident investigation workspace for data teams, powered by Omega an
 
 </div>
 
+## Try the live demo — judges
+
+**Open [Triage Zero](https://triage-zero-judges.onrender.com/)** in your browser. No installation or API keys are needed.
+
+1. Sign in with username **`judge`** and the password supplied privately by the team.
+2. Click **Load sample alert** to import synthetic evidence, then **Run investigation**.
+3. Follow live progress on **Investigation**. Open evidence citations to inspect the source file, line, timestamp, and excerpt.
+4. Read **Recommendation**, including its risks, validation, and rollback steps.
+5. Open **Human review**, choose **Approve recommendation**, **Send back**, or **Reject package**, and enter your reviewer name. Provide a reason when requested. Approval records a decision and applies zero changes.
+6. Download any package or trace you want to keep.
+
+The demo runs on Render Free: the first load after inactivity can take about a minute. Stored investigations and review decisions can disappear on restart or redeploy. The shared workspace permits two concurrent investigations and 30 starts per UTC day while its stored data survives. Use synthetic evidence for evaluation; everyone with the judge login can see the shared workspace.
+
+**Access password:** shared privately with judges; never published in this repository. Gemini and SonarQube credentials remain on the server.
+
 ![Triage Zero investigation overview](docs/screenshots/overview.png)
 
 ## What is Triage Zero?
