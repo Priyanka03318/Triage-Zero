@@ -20,7 +20,7 @@ A read-only incident investigation workspace for data teams, powered by Omega an
 
 **Open [Triage Zero](https://triage-zero-judges.onrender.com/)** in your browser. No installation or API keys are needed.
 
-1. Sign in with username **`judge`** and the password supplied privately by the team.
+1. Sign in with username **`judge`** and the password Triagezero12345678 .
 2. Click **Load sample alert** to import synthetic evidence, then **Run investigation**.
 3. Follow live progress on **Investigation**. Open evidence citations to inspect the source file, line, timestamp, and excerpt.
 4. Read **Recommendation**, including its risks, validation, and rollback steps.
